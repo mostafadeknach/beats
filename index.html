@@ -697,6 +697,10 @@
   // ---------- start ----------
   fetch("beats.csv?v=" + Date.now()).then(r => r.text()).then(t => {
     beats = parseCSV(t).filter(o => o.title && o.audio).map(prep);
+    if (!beats.length){
+      document.querySelectorAll(".bar,.quick,.fpanel,.meta,.note").forEach(e => e.style.display = "none");
+      $("list").innerHTML = '<div class="empty">New exclusive beats are coming soon.</div>'; size(); return;
+    }
     buildFilters(); render(); openShared();
   }).catch(() => { $("list").innerHTML = '<div class="empty">Beats could not load. Please refresh.</div>'; });
 })();
