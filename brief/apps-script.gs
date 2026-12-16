@@ -8,8 +8,7 @@ const SHEET_NAME = "Briefs";
 const COLUMNS = [
   ["received", "Received"], ["artist", "Artist name"], ["role", "Rap or sing"], ["language", "Language"], ["country", "Country"],
   ["released", "Released before"], ["music_links", "Music links"],
-  ["scale", "Scale / Mode / Maqam"], ["microtonal", "Microtonal"], ["bpm", "BPM"], ["time_signature", "Time signature"],
-  ["groove", "Groove"], ["mood", "Mood"], ["lead", "Lead instrument"], ["genre", "Genre"],
+  ["genre", "Genre"], ["mood", "Mood"], ["tempo", "Tempo"], ["oriental_flavour", "Oriental flavour"],
   ["ref1", "Reference 1"], ["ref1_like", "Likes in 1"], ["ref2", "Reference 2"], ["ref2_like", "Likes in 2"], ["ref3", "Reference 3"], ["ref3_like", "Likes in 3"],
   ["idea_link", "Voice note / demo"], ["idea_notes", "About the song"],
   ["project", "Release type"], ["timeline", "Timeline"], ["budget", "Budget (USD)"],
