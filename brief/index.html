@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Beat | Mostafa Deknach</title>
+<meta name="claude:search" content="A dark, step by step custom beat request form: about you, the sound (scale or maqam, microtonal, tap tempo BPM, time signature, groove, mood, lead instrument, genre), references, idea link, project, budget and contact, ending in a summary card of the brief. Similar to a producer intake or beat brief questionnaire.">
+<meta name="description" content="Request a custom beat from Mostafa Deknach: oriental maqams, buzuq and microtonal sounds fused with trap, hip hop, R&B and pop. Build your brief in a few steps.">
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#121212; --slate:#38404E; --white:#F0F0F0; --gold:#DAA520; --ruby:#9B111E;
+    --muted:rgba(240,240,240,.62); --line:rgba(240,240,240,.10); --panel:#181A1E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--black);color:var(--white)}
+  body{font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 20px 32px}
+  .embedded .wrap{padding-top:8px}
+
+  /* step rail */
+  .rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:22px}
+  .rail button{text-align:left;padding:10px 0 0;border-top:2px solid var(--slate);color:var(--muted);font-family:Montserrat,sans-serif;font-weight:700;font-size:10px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rail button b{display:block;font-size:12px;color:inherit;margin-bottom:2px}
+  .rail button.done{border-color:rgba(218,165,32,.55);color:var(--white)}
+  .rail button.now{border-color:var(--gold);color:var(--gold)}
+  .rail button:disabled{cursor:default}
+  .mrail{display:none;margin-bottom:18px}
+  .mrail .bar{height:2px;background:var(--slate);position:relative}
+  .mrail .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);transition:width .25s}
+  .mrail span{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;color:var(--muted);margin-top:9px;text-transform:uppercase}
+  .mrail span b{color:var(--gold)}
+
+  /* card */
+  .card{background:var(--panel);border:1px solid var(--line);padding:28px 28px 24px}
+  .k{font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
+  .card h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:26px;letter-spacing:.02em;text-transform:uppercase;margin:6px 0 6px}
+  .lead{color:var(--muted);font-size:14px;margin-bottom:22px;max-width:560px}
+  .fld{margin-bottom:22px}
+  .fld[hidden]{display:none}
+  .flabel{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .flabel em{font-style:normal;color:var(--slate);color:rgba(240,240,240,.38);letter-spacing:.1em;margin-left:6px}
+  .ico{display:inline-block;width:15px;height:15px;margin-right:7px;vertical-align:-3px;color:var(--gold);font-style:normal}
+  .ico svg{width:100%;height:100%;display:block;overflow:visible}
+  .hint{color:var(--muted);font-size:12.5px;margin-top:7px}
+  .hint.gold{color:var(--gold)}
+  .err{color:#ff8a8a;font-size:12.5px;margin-top:7px;display:none}
+  .fld.bad .err{display:block}
+  .fld.bad .hint{display:none}
+  .fld.bad input,.fld.bad select,.fld.bad textarea{border-color:#c2404d}
+  input[type=text],input[type=email],input[type=url],input[type=tel],input[type=number],select,textarea{width:100%;height:44px;background:var(--black);border:1px solid var(--line);padding:0 14px;outline:none;border-radius:0}
+  textarea{height:auto;min-height:88px;padding:11px 14px;resize:vertical;line-height:1.45}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  input::placeholder,textarea::placeholder{color:rgba(240,240,240,.32)}
+  select{appearance:none;-webkit-appearance:none;background:var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23F0F0F0' fill-opacity='.6'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:34px}
+  select.on{border-color:rgba(218,165,32,.55);color:var(--gold)}
+  optgroup{background:var(--panel);color:var(--muted)}
+  option{background:var(--black);color:var(--white)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:40px;padding:8px 16px;border:1px solid var(--line);background:var(--black);font-size:13.5px;font-weight:600;color:var(--muted);text-align:left}
+  .chip:hover{color:var(--white);border-color:rgba(240,240,240,.3)}
+  .chip.on{background:var(--gold);border-color:var(--gold);color:var(--black)}
+  .chip.yc{border-style:dashed}
+  .chip.yc.on{border-style:solid}
+  .chip:disabled{opacity:.28;cursor:default}
+  .other{margin-top:8px}
+
+  .budget{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .budget .chip{min-height:72px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 6px}
+  .budget .chip b{font-family:Montserrat,sans-serif;font-weight:900;font-size:17px;letter-spacing:.02em;color:var(--white)}
+  .budget .chip small{font-size:11.5px;font-weight:600;margin-top:2px}
+  .budget .chip.on b{color:var(--black)}
+  .promise{margin-top:14px;padding:14px 16px;border-left:2px solid var(--gold);background:var(--black);font-size:14px;color:var(--white)}
+
+  .tap{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .tapb{width:110px;height:64px;border:1px solid var(--gold);color:var(--gold);font-family:Montserrat,sans-serif;font-weight:900;font-size:15px;letter-spacing:.16em;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background .08s}
+  .tapb.hit{background:rgba(218,165,32,.22)}
+  .bpmv{width:120px;display:flex;flex-direction:column}
+  .bpmv input{height:64px;font-family:Montserrat,sans-serif;font-weight:900;font-size:24px;text-align:center;padding:0 6px;-moz-appearance:textfield}
+  .bpmv input::-webkit-outer-spin-button,.bpmv input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .met{width:64px;height:64px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;background:var(--black)}
+  .met.on{border-color:var(--gold)}
+  .met svg{color:var(--white)}
+  .met.on svg{color:var(--gold)}
+  .tap .chip{min-height:64px}
+
+  .ref{border:1px solid var(--line);background:var(--black);padding:14px;margin-bottom:10px;position:relative}
+  .ref .n{font-family:Montserrat,sans-serif;font-weight:900;font-size:12px;letter-spacing:.14em;color:var(--gold);margin-bottom:10px;display:block}
+  .ref input,.ref textarea{background:var(--panel)}
+  .ref textarea{min-height:64px;margin-top:8px}
+  .ref .rm{position:absolute;right:8px;top:8px;width:30px;height:30px;color:var(--muted);font-size:20px;line-height:1}
+  .ref .rm:hover{color:var(--white)}
+  .add{height:42px;padding:0 16px;border:1px dashed rgba(240,240,240,.3);color:var(--gold);font-weight:600;font-size:13.5px}
+  .add:hover{border-color:var(--gold)}
+
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding-top:20px;border-top:1px solid var(--line)}
+  .btn{height:46px;padding:0 24px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .btn.gold{background:var(--gold);color:var(--black)}
+  .btn.gold:hover{background:#e6b53a}
+  .btn.gold:disabled{opacity:.6;cursor:default}
+  .btn.ghost{border:1px solid var(--line);color:var(--white)}
+  .btn.ghost:hover{border-color:var(--muted)}
+  .btn[hidden]{display:none}
+  .saved{color:var(--muted);font-size:12px}
+
+  /* summary */
+  .sheet{background:var(--black);border:1px solid var(--slate);margin-bottom:8px}
+  .shead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 22px 18px;border-bottom:1px solid var(--slate)}
+  .shead h3{font-family:Montserrat,sans-serif;font-weight:900;font-size:24px;letter-spacing:.03em;text-transform:uppercase;margin-top:4px;word-break:break-word}
+  .shead p{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .shead img{width:44px;height:44px;flex:none}
+  .ssec{padding:16px 22px;border-bottom:1px solid var(--line)}
+  .ssec:last-child{border-bottom:0}
+  .ssec .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .ssec .top .k{font-size:10.5px}
+  .edit{color:var(--muted);font-size:12.5px;font-weight:600}
+  .edit:hover{color:var(--gold)}
+  .rows{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;font-size:14px}
+  .rows dt{color:var(--muted)}
+  .rows dd{word-break:break-word}
+  .rows dd a{color:var(--gold);text-decoration:none}
+  .rows dd small{display:block;color:var(--muted);font-size:13px}
+  .sendnote{color:var(--muted);font-size:12.5px;margin-top:12px}
+  .sendnote a{color:var(--gold)}
+  .serr{color:#ff8a8a;font-size:13px;margin-top:12px}
+  .serr a{color:var(--gold)}
+
+  .done{text-align:center;padding:46px 20px 40px}
+  .done img{width:64px;height:64px;margin-bottom:16px}
+  .done h2{margin:6px 0 10px}
+  .done p{color:var(--muted);max-width:460px;margin:0 auto 22px}
+  .done p b{color:var(--white);font-weight:600}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+  @media (max-width:700px){
+    .wrap{padding:14px 14px 24px}
+    .rail{display:none}
+    .mrail{display:block}
+    .card{padding:22px 16px 18px}
+    .card h2{font-size:22px}
+    .card > .k:first-child{display:none}
+    .budget{grid-template-columns:1fr 1fr}
+    .budget .chip:first-child{grid-column:1/-1}
+    .chip{padding:8px 13px;font-size:13px}
+    .tapb{flex:1;min-width:96px}
+    .bpmv{width:96px}
+    .tap .chip{flex:1 1 100%;min-height:42px;justify-content:center;text-align:center}
+    .rows{grid-template-columns:1fr;gap:0}
+    .rows dt{margin-top:8px;font-size:12.5px}
+    .rows dt:first-child{margin-top:0}
+    .shead{padding:18px 16px 14px}
+    .ssec{padding:14px 16px}
+    .btn{padding:0 18px}
+    .saved{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <nav class="rail" id="rail" aria-label="Steps"></nav>
+  <div class="mrail" id="mrail"><div class="bar"><i id="mbar"></i></div><span id="mtext"></span></div>
+  <form class="card" id="card" novalidate autocomplete="on"></form>
+</div>
+
+<script>
+(() => {
+  // ====== SETTINGS ======
+  // Paste the Google Apps Script web app URL here (ends with /exec). Empty = preview mode, nothing is sent.
+  const ENDPOINT = "";
+  const EMAIL = "contact@mostafadeknach.com";
+  const STORE = "mdBriefDraft";
+
+  const ICO = {"micro": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M6 1v13.5M6 14.5C10.6 12.6 12.4 9.6 10.4 8.3 9 7.4 7.3 8 6 9.6\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M3.4 6.4L8.6 4\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "bpm": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><path d=\"M5.6 1.8h4.8L13 14.5H3z\"/><path d=\"M3.6 11.6h8.8M8 11.6L11.6 3.5\"/></svg>", "time": "<svg viewBox=\"0 0 16 16\"><text x=\"8\" y=\"7.4\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text><text x=\"8\" y=\"15\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text></svg>", "maqam": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M0 3.5h16M0 6.5h16M0 9.5h16M0 12.5h16\" stroke-width=\".9\" opacity=\".7\"/><path d=\"M6 1v10.5M6 11.5c2.8 0 4-1.3 4-2.4 0-1.2-1.1-1.8-2.2-1.8-.7 0-1.3.3-1.8.7\" stroke-width=\"1.5\"/></svg>", "groove": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><ellipse cx=\"8\" cy=\"6.5\" rx=\"6\" ry=\"2.2\"/><path d=\"M2 6.5v4.3C2 12 4.7 13.2 8 13.2s6-1.2 6-2.4V6.5M10.5 1.5L8.4 5.4M13.5 2.5L9.2 5.6\"/></svg>", "mood": "<svg viewBox=\"0 0 16 16\"><path d=\"M10.5 1.8A6.4 6.4 0 1 0 14.4 10 5 5 0 0 1 10.5 1.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>", "lead": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"5\" cy=\"11\" r=\"3.5\"/><path d=\"M7.5 8.5L14 2M12.3 1.4l2.3 2.3\"/><circle cx=\"5\" cy=\"11\" r=\".8\" fill=\"currentColor\"/></svg>", "genre": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 3.8a4.2 4.2 0 0 0-4.2 4.2\" opacity=\".6\"/></svg>"};
+  const YC = "You choose";
+
+  // Same paired names as the beat player, Western first
+  const SCALES = [
+    ["Western scales and matching maqamat", ["Major / Ajam", "Minor / Nahawand", "Harmonic Minor", "Phrygian / Kurd", "Phrygian Dominant / Hijaz", "Double Harmonic / Hijazkar", "Hungarian Minor / Nawa Athar", "Ukrainian Dorian / Nikriz"]],
+    ["Microtonal maqamat", ["Bayati", "Rast", "Saba", "Sikah", "Huzam"]],
+  ];
+  const MICRO_MAQAMAT = SCALES[1][1];
+
+  // ====== STEPS ======
+  const STEPS = [
+    {id: "about", nav: "About you", title: "About you", lead: "Tell me who I'm making this beat for.", fields: [
+      {k: "artist", type: "text", label: "Artist name", ph: "The name you release under", req: true, ac: "nickname"},
+      {k: "role", type: "chips", label: "Do you rap or sing?", opts: ["Rap", "Sing", "Both"], req: true},
+      {k: "lang", type: "multi", label: "Song language", opts: ["Arabic", "English", "French", "Turkish", "Other"], other: "langOther", req: true, sub: "Pick all that apply"},
+      {k: "country", type: "text", label: "Country", ph: "Where you're based", req: true, ac: "country-name"},
+      {k: "released", type: "chips", label: "Have you released music before?", opts: ["Yes", "This is my first release"], req: true},
+      {k: "links", type: "textarea", label: "Links to your music", ph: "Spotify, Apple Music, YouTube, SoundCloud or Instagram. One link per line.", req: true, show: d => d.released === "Yes", rows: 2},
+    ]},
+    {id: "sound", nav: "The sound", title: "The sound", lead: "Pick what you hear in your head. Not sure about something? Choose \"You choose\" and leave it to me.", fields: [
+      {k: "scale", type: "scale", icon: "maqam", label: "Scale / Mode / Maqam", req: true},
+      {k: "micro", type: "chips", icon: "micro", label: "Microtonal", opts: ["Yes", "No", YC], req: true},
+      {k: "bpm", type: "bpm", icon: "bpm", label: "BPM", req: true},
+      {k: "time", type: "chips", icon: "time", label: "Time signature", opts: ["4/4", "3/4", "6/8", "7/8", YC], req: true},
+      {k: "groove", type: "multi", icon: "groove", label: "Groove", opts: ["Trap", "Drill", "Boom bap", "Four on the floor", "Maqsum", "Malfuf", "Baladi", "Saidi", YC], req: true},
+      {k: "mood", type: "multi", icon: "mood", label: "Mood", opts: ["Dark", "Mysterious", "Epic", "Energetic", "Romantic", "Melancholic", "Chill", "Uplifting", YC], req: true},
+      {k: "lead", type: "multi", icon: "lead", label: "Lead instrument", opts: ["Buzuq", "Oud", "Qanun", "Ney", "Strings", "Piano", "Guitar", "Synth", YC], req: true},
+      {k: "genre", type: "multi", icon: "genre", label: "Genre", opts: ["Oriental Trap", "Drill", "Hip Hop", "R&B", "Pop", "Other"], other: "genreOther", req: true},
+    ]},
+    {id: "refs", nav: "References", title: "References", lead: "Share up to 3 songs that sound close to what you want, and tell me what you like in each one.", fields: [
+      {k: "refs", type: "refs"},
+    ]},
+    {id: "idea", nav: "Your idea", title: "Your idea", optional: true, lead: "Already have a melody, a hook or a demo? Send me a link. This step is optional.", fields: [
+      {k: "ideaLink", type: "url", label: "Link to a voice note or demo", ph: "https://", hint: "Google Drive, Dropbox, WeTransfer or a private SoundCloud link. Make sure anyone with the link can open it."},
+      {k: "ideaNotes", type: "textarea", label: "What is the song about?", ph: "The story, the feeling, a line you already wrote...", rows: 3},
+    ]},
+    {id: "project", nav: "Project", title: "The project", lead: "Where is this beat going?", fields: [
+      {k: "project", type: "chips", label: "Release type", opts: ["Single", "EP", "Album"], req: true},
+      {k: "timeline", type: "chips", label: "Timeline", opts: ["As soon as possible", "Within a month", "1 to 3 months", "No rush"], req: true},
+    ]},
+    {id: "budget", nav: "Budget", title: "Budget", lead: "Pick the range that works for you. Every budget gets a full custom beat.", fields: [
+      {k: "budget", type: "budget", label: "Budget (USD)", req: true},
+    ]},
+    {id: "contact", nav: "Contact", title: "Contact", lead: "Where should I send my reply?", fields: [
+      {k: "email", type: "email", label: "Email", ph: "you@example.com", req: true, ac: "email"},
+      {k: "instagram", type: "text", label: "Instagram", ph: "@yourname", ac: "off", oneOf: true},
+      {k: "whatsapp", type: "tel", label: "WhatsApp", ph: "+961 70 123 456", ac: "tel", oneOf: true, hint: "Add your Instagram or WhatsApp, or both."},
+      {k: "notes", type: "textarea", label: "Anything else?", ph: "Optional", rows: 2},
+    ]},
+  ];
+  const BUDGETS = [["$0", "Splits only"], ["Under $150", ""], ["$150–300", ""], ["$300–600", ""], ["$600+", ""]];
+
+  // ====== STATE ======
+  const blank = () => ({lang: [], groove: [], mood: [], lead: [], genre: [], refs: [{url: "", like: ""}]});
+  let d = blank(), step = 0, maxStep = 0, mode = "form";   // mode: form | review | done
+  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.d){ d = Object.assign(blank(), s.d); step = maxStep = Math.min(s.maxStep || 0, STEPS.length - 1); } } catch {}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify({d, maxStep})); } catch {} };
+
+  const tokens = location.hash.slice(1).split("&").filter(Boolean);
+  const embedded = tokens.includes("embed") && window.self !== window.top;
+  if (embedded) document.documentElement.classList.add("embedded");
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const card = $("card");
+  const isUrl = v => /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}/i.test(v.trim());
+  const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+
+  // ====== RENDER ======
+  function rail(){
+    $("rail").innerHTML = STEPS.map((s, i) => {
+      const cls = mode === "form" && i === step ? "now" : (i <= maxStep || mode !== "form") ? "done" : "";
+      const can = mode !== "done" && (i <= maxStep || mode === "review");
+      return `<button type="button" class="${cls}" data-go="${i}" ${can ? "" : "disabled"}><b>${i + 1}</b>${esc(s.nav)}</button>`;
+    }).join("");
+    const n = mode === "form" ? step + 1 : STEPS.length;
+    $("mbar").style.width = (mode === "form" ? (step / STEPS.length) * 100 + 4 : 100) + "%";
+    $("mtext").innerHTML = mode === "form" ? `Step <b>${n}</b> of ${STEPS.length} · ${esc(STEPS[step].nav)}` : mode === "review" ? "<b>Review</b> your brief" : "<b>Sent</b>";
+    $("rail").style.display = $("mrail").style.display = mode === "done" ? "none" : "";
+  }
+
+  const label = f => `<span class="flabel">${f.icon ? `<i class="ico">${ICO[f.icon]}</i>` : ""}${esc(f.label)}${f.req ? "" : f.oneOf ? "" : ' <em>Optional</em>'}${f.sub ? ` <em>${esc(f.sub)}</em>` : ""}</span>`;
+  const chip = (k, v, on, extra = "") => `<button type="button" class="chip${v === YC ? " yc" : ""}${on ? " on" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}" ${extra}>${esc(v)}</button>`;
+
+  function field(f){
+    const v = d[f.k];
+    let h = "";
+    if (f.type === "text" || f.type === "email" || f.type === "url" || f.type === "tel")
+      h = `<input type="${f.type}" id="f_${f.k}" data-in="${f.k}" value="${esc(v || "")}" placeholder="${esc(f.ph || "")}" autocomplete="${f.ac || "off"}" ${f.type === "url" ? 'inputmode="url"' : ""}>`;
+    else if (f.type === "textarea")
+      h = `<textarea id="f_${f.k}" data-in="${f.k}" rows="${f.rows || 3}" placeholder="${esc(f.ph || "")}">${esc(v || "")}</textarea>`;
+    else if (f.type === "chips")
+      h = `<div class="chips">${f.opts.map(o => chip(f.k, o, v === o, f.k === "micro" && o !== "Yes" && MICRO_MAQAMAT.includes(d.scale) ? "disabled" : "")).join("")}</div>`;
+    else if (f.type === "multi"){
+      h = `<div class="chips">${f.opts.map(o => chip(f.k, o, (v || []).includes(o))).join("")}</div>`;
+      if (f.other) h += `<input type="text" class="other" data-in="${f.other}" value="${esc(d[f.other] || "")}" placeholder="Which one?" ${(v || []).includes("Other") ? "" : "hidden"}>`;
+    }
+    else if (f.type === "scale"){
+      h = `<select id="f_scale" data-in="scale" class="${v ? "on" : ""}"><option value="">Pick one</option><option${v === YC ? " selected" : ""}>${YC}</option>${
+        SCALES.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(o => `<option${v === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+      if (MICRO_MAQAMAT.includes(v)) h += `<div class="hint gold">${esc(v)} uses quarter tones, so the beat will be microtonal.</div>`;
+    }
+    else if (f.type === "bpm"){
+      const yc = d.bpm === YC;
+      h = `<div class="tap">
+        <button type="button" class="tapb" id="tapb" aria-label="Tap the tempo">TAP</button>
+        <div class="bpmv"><input type="number" id="f_bpm" data-in="bpm" min="50" max="220" inputmode="numeric" placeholder="—" value="${yc ? "" : esc(v || "")}" aria-label="BPM"></div>
+        <button type="button" class="met" id="met" aria-label="Play a click at this tempo" title="Hear this tempo"><svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5.6 1.8h4.8L13 14.5H3z"/><path d="M3.6 11.6h8.8M8 11.6L11.6 3.5"/></svg></button>
+        ${chip("bpm", YC, yc)}
+      </div><div class="hint" id="taphint">Tap the button along with the song in your head, or type the BPM.</div>`;
+    }
+    else if (f.type === "budget"){
+      h = `<div class="budget">${BUDGETS.map(([b, s]) => `<button type="button" class="chip${d.budget === b ? " on" : ""}" data-k="budget" data-v="${esc(b)}" aria-pressed="${d.budget === b}"><b>${esc(b)}</b>${s ? `<small>${esc(s)}</small>` : ""}</button>`).join("")}</div>
+        <div class="promise">We never cut quality to fit a budget. We adjust the splits instead.</div>`;
+    }
+    else if (f.type === "refs"){
+      h = d.refs.map((r, i) => `<div class="ref">
+        <span class="n">REFERENCE ${i + 1}${i ? "" : ""}</span>
+        ${i ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove reference ${i + 1}">×</button>` : ""}
+        <div class="fld" data-f="ref${i}" style="margin:0">
+          <input type="url" inputmode="url" data-ref="${i}" data-p="url" value="${esc(r.url)}" placeholder="Song link (Spotify, YouTube, Apple Music...)">
+          <div class="err">${i ? "This doesn't look like a link." : "Add at least one song link."}</div>
+        </div>
+        <textarea data-ref="${i}" data-p="like" rows="2" placeholder="What do you like in it? The drums, the melody, the flow, the mood...">${esc(r.like)}</textarea>
+      </div>`).join("") + (d.refs.length < 3 ? `<button type="button" class="add" id="addref">+ Add another song</button>` : "");
+      return `<div class="fld">${h}</div>`;
+    }
+    const hidden = f.show && !f.show(d);
+    return `<div class="fld" data-f="${f.k}" ${hidden ? "hidden" : ""}>${label(f)}${h}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ""}<div class="err">${esc(errText(f))}</div></div>`;
+  }
+  function errText(f){
+    if (f.type === "email") return "Add a valid email address.";
+    if (f.oneOf) return "Add your Instagram or WhatsApp.";
+    if (f.k === "links") return "Add at least one link to your music.";
+    if (f.type === "url") return "This doesn't look like a link.";
+    if (f.type === "text") return "Please fill this in.";
+    if (f.k === "bpm") return "Tap or type a BPM, or pick \"You choose\".";
+    return "Please pick one.";
+  }
+
+  function draw(){
+    rail();
+    if (mode === "review") return review();
+    if (mode === "done") return doneView();
+    const s = STEPS[step];
+    const last = step === STEPS.length - 1;
+    const empty = s.optional && !d.ideaLink && !d.ideaNotes;
+    card.innerHTML = `<div class="k">Step ${step + 1} of ${STEPS.length}</div><h2>${esc(s.title)}</h2><p class="lead">${esc(s.lead)}</p>
+      ${s.fields.map(field).join("")}
+      ${last ? '<div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" data-in="website" tabindex="-1" autocomplete="off"></label></div>' : ""}
+      <div class="nav">
+        <button type="button" class="btn ghost" id="back" ${step ? "" : "hidden"}>Back</button>
+        <span class="saved">${step ? "" : "Your answers are saved on this device as you go."}</span>
+        <button type="submit" class="btn gold" id="next">${last ? "Review brief" : empty ? "Skip" : "Next"}</button>
+      </div>`;
+    size();
+  }
+
+  // ====== VALIDATION ======
+  function check(){
+    const s = STEPS[step]; let ok = true, firstBad = null;
+    const bad = (key, is) => { const el = card.querySelector(`[data-f="${key}"]`); if (el){ el.classList.toggle("bad", is); if (is && !firstBad) firstBad = el; } if (is) ok = false; };
+    s.fields.forEach(f => {
+      if (f.show && !f.show(d)) return;
+      const v = d[f.k];
+      if (f.type === "refs"){
+        d.refs.forEach((r, i) => bad("ref" + i, i === 0 ? !isUrl(r.url || "") : !!r.url && !isUrl(r.url)));
+        return;
+      }
+      let empty = Array.isArray(v) ? !v.length : !String(v || "").trim();
+      if (f.other && (v || []).includes("Other") && !String(d[f.other] || "").trim()) empty = true;
+      if (f.type === "email") return bad(f.k, !isEmail(v || ""));
+      if (f.type === "url") return bad(f.k, !!String(v || "").trim() && !isUrl(v));
+      if (f.k === "bpm") return bad(f.k, !(v === YC || (+v >= 50 && +v <= 220)));
+      if (f.oneOf){ const none = !String(d.instagram || "").trim() && !String(d.whatsapp || "").trim(); if (f.k === "whatsapp") bad("whatsapp", none); return; }
+      if (f.req) bad(f.k, empty);
+    });
+    if (firstBad){ const t = firstBad.querySelector("input,textarea,select,button"); t && t.focus({preventScroll: true}); scrollTo(firstBad); }
+    return ok;
+  }
+
+  // ====== EVENTS ======
+  card.addEventListener("click", e => {
+    const c = e.target.closest(".chip");
+    if (c && !c.disabled){
+      const k = c.dataset.k, v = c.dataset.v, f = STEPS[step].fields.find(x => x.k === k);
+      if (f && f.type === "multi"){
+        let a = d[k] || [];
+        if (a.includes(v)) a = a.filter(x => x !== v);
+        else a = v === YC ? [YC] : a.filter(x => x !== YC).concat(v);
+        d[k] = a;
+      } else d[k] = d[k] === v && k !== "bpm" ? "" : v;
+      if (k === "bpm" && d.bpm === YC) stopMet();
+      clearBad(k); save(); draw(); return;
+    }
+    if (e.target.id === "back"){ go(step - 1); return; }
+    if (e.target.id === "addref"){ d.refs.push({url: "", like: ""}); save(); draw(); const i = card.querySelectorAll("[data-ref][data-p=url]"); i[i.length - 1].focus(); return; }
+    const rm = e.target.closest("[data-rm]");
+    if (rm){ d.refs.splice(+rm.dataset.rm, 1); save(); draw(); return; }
+    if (e.target.closest("#met")){ toggleMet(); return; }
+    const ed = e.target.closest("[data-edit]");
+    if (ed){ mode = "form"; go(+ed.dataset.edit); return; }
+    if (e.target.id === "send"){ send(); return; }
+    if (e.target.id === "again"){ d = blank(); step = maxStep = 0; mode = "form"; save(); draw(); }
+  });
+  card.addEventListener("pointerdown", e => { if (e.target.closest("#tapb")){ e.preventDefault(); tap(); } });
+  card.addEventListener("keydown", e => { if (e.target.id === "tapb" && (e.key === " " || e.key === "Enter")){ e.preventDefault(); tap(); } });
+  card.addEventListener("input", e => {
+    const t = e.target;
+    if (t.dataset.ref != null){ d.refs[+t.dataset.ref][t.dataset.p] = t.value; clearBad("ref" + t.dataset.ref); save(); return; }
+    const k = t.dataset.in; if (!k) return;
+    d[k] = t.value;
+    if (k === "bpm"){ card.querySelectorAll('.chip[data-k="bpm"]').forEach(c => c.classList.remove("on")); if (met) restartMet(); }
+    if (k === "instagram" || k === "whatsapp") clearBad("whatsapp");
+    clearBad(k); save();
+    if (k === "scale"){
+      if (MICRO_MAQAMAT.includes(t.value)) d.micro = "Yes";
+      draw(); return;
+    }
+    if (t.classList.contains("other")) return;
+  });
+  card.addEventListener("change", e => { if (e.target.dataset.in === "scale") return; });
+  card.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!check()) return;
+    if (step < STEPS.length - 1) go(step + 1);
+    else { stopMet(); mode = "review"; maxStep = STEPS.length - 1; save(); draw(); toTop(); }
+  });
+  $("rail").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b && !b.disabled){ mode = "form"; go(+b.dataset.go, true); } });
+  function clearBad(k){ const el = card.querySelector(`[data-f="${k}"]`); el && el.classList.remove("bad"); }
+  function go(i){
+    stopMet();
+    step = Math.max(0, Math.min(STEPS.length - 1, i)); maxStep = Math.max(maxStep, step); save(); draw(); toTop();
+  }
+
+  // ====== TAP TEMPO + CLICK ======
+  let taps = [], met = null, actx = null;
+  function tap(){
+    const now = performance.now();
+    if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+    taps.push(now); if (taps.length > 9) taps.shift();
+    const b = $("tapb"); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 90);
+    if (taps.length < 2){ $("taphint").textContent = "Keep tapping..."; return; }
+    const gaps = taps.slice(1).map((t, i) => t - taps[i]);
+    let bpm = Math.round(60000 / (gaps.reduce((a, x) => a + x, 0) / gaps.length));
+    bpm = Math.max(50, Math.min(220, bpm));
+    d.bpm = String(bpm); $("f_bpm").value = bpm;
+    card.querySelectorAll('.chip[data-k="bpm"]').forEach(c => c.classList.remove("on"));
+    $("taphint").textContent = taps.length < 4 ? "Keep tapping..." : "Got it. Tap again to change it, or press the metronome to check it.";
+    clearBad("bpm"); save();
+    if (met) restartMet();
+  }
+  function toggleMet(){ met ? stopMet() : startMet(); }
+  function startMet(){
+    const bpm = +d.bpm; if (!(bpm >= 50 && bpm <= 220)){ $("taphint").textContent = "Tap or type a BPM first."; return; }
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume();
+    let n = 0, next = actx.currentTime + .05;
+    met = setInterval(() => {
+      const iv = 60 / (+d.bpm || bpm);
+      while (next < actx.currentTime + .12){
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.frequency.value = n % 4 === 0 ? 1600 : 1100; g.gain.setValueAtTime(.0001, next);
+        g.gain.exponentialRampToValueAtTime(.35, next + .002); g.gain.exponentialRampToValueAtTime(.0001, next + .05);
+        o.connect(g); g.connect(actx.destination); o.start(next); o.stop(next + .06);
+        next += iv; n++;
+      }
+    }, 25);
+    const m = $("met"); m && m.classList.add("on");
+  }
+  function stopMet(){ if (met){ clearInterval(met); met = null; } const m = $("met"); m && m.classList.remove("on"); }
+  function restartMet(){ stopMet(); startMet(); }
+
+  // ====== SUMMARY ======
+  const list = a => (a || []).filter(Boolean).join(", ");
+  const withOther = (a, o) => list((a || []).map(x => x === "Other" && o ? o.trim() : x));
+  const link = u => { const h = /^https?:\/\//i.test(u) ? u : "https://" + u; return `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/i, "").slice(0, 60))}${u.length > 68 ? "…" : ""}</a>`; };
+  function rowsFor(i){
+    const r = [];
+    if (i === 0){
+      r.push(["Artist name", esc(d.artist)], ["Raps or sings", esc(d.role)], ["Language", esc(withOther(d.lang, d.langOther))], ["Country", esc(d.country)],
+        ["Released before", esc(d.released === "Yes" ? "Yes" : "No, first release")]);
+      if (d.released === "Yes") r.push(["Music", d.links.split(/\s+/).filter(Boolean).map(link).join("<br>")]);
+    } else if (i === 1){
+      r.push(["Scale / Mode / Maqam", esc(d.scale)], ["Microtonal", esc(d.micro)], ["BPM", esc(d.bpm)], ["Time signature", esc(d.time)],
+        ["Groove", esc(list(d.groove))], ["Mood", esc(list(d.mood))], ["Lead instrument", esc(list(d.lead))], ["Genre", esc(withOther(d.genre, d.genreOther))]);
+    } else if (i === 2){
+      d.refs.filter(x => x.url.trim()).forEach((x, k) => r.push([`Song ${k + 1}`, link(x.url.trim()) + (x.like.trim() ? `<small>${esc(x.like.trim())}</small>` : "")]));
+    } else if (i === 3){
+      r.push(["Voice note / demo", d.ideaLink ? link(d.ideaLink.trim()) : "—"], ["About the song", d.ideaNotes ? esc(d.ideaNotes) : "—"]);
+    } else if (i === 4){
+      r.push(["Release type", esc(d.project)], ["Timeline", esc(d.timeline)]);
+    } else if (i === 5){
+      r.push(["Budget", esc(d.budget === "$0" ? "$0 (splits only)" : d.budget)]);
+    } else {
+      r.push(["Email", esc(d.email)]);
+      if (d.instagram) r.push(["Instagram", esc(d.instagram)]);
+      if (d.whatsapp) r.push(["WhatsApp", esc(d.whatsapp)]);
+      if (d.notes) r.push(["Anything else", esc(d.notes)]);
+    }
+    return r.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+  }
+  function review(){
+    const meta = [d.role === "Both" ? "Raps and sings" : d.role === "Rap" ? "Rapper" : "Singer", withOther(d.lang, d.langOther), d.country].filter(Boolean).join(" · ");
+    card.innerHTML = `<div class="k">Review</div><h2>Your beat brief</h2><p class="lead">Check everything, then send it. You can still change any part.</p>
+      <div class="sheet">
+        <div class="shead"><div><div class="k">Custom beat brief</div><h3>${esc(d.artist)}</h3><p>${esc(meta)}</p></div><img src="logo-gold.png" alt=""></div>
+        ${STEPS.map((s, i) => `<div class="ssec"><div class="top"><span class="k">${i + 1} · ${esc(s.nav)}</span><button type="button" class="edit" data-edit="${i}">Edit</button></div><dl class="rows">${rowsFor(i)}</dl></div>`).join("")}
+      </div>
+      <div id="serr"></div>
+      <div class="nav">
+        <button type="button" class="btn ghost" data-edit="${STEPS.length - 1}">Back</button>
+        <button type="button" class="btn gold" id="send">Send brief</button>
+      </div>
+      ${ENDPOINT ? "" : '<p class="sendnote">Preview mode: this brief is not sent anywhere yet.</p>'}`;
+    size();
+  }
+
+  // ====== SEND ======
+  function payload(){
+    return {
+      artist: d.artist, role: d.role, language: withOther(d.lang, d.langOther), country: d.country,
+      released: d.released === "Yes" ? "Yes" : "First release", music_links: d.released === "Yes" ? d.links : "",
+      scale: d.scale, microtonal: d.micro, bpm: d.bpm, time_signature: d.time, groove: list(d.groove), mood: list(d.mood), lead: list(d.lead), genre: withOther(d.genre, d.genreOther),
+      ref1: d.refs[0] ? d.refs[0].url : "", ref1_like: d.refs[0] ? d.refs[0].like : "",
+      ref2: d.refs[1] ? d.refs[1].url : "", ref2_like: d.refs[1] ? d.refs[1].like : "",
+      ref3: d.refs[2] ? d.refs[2].url : "", ref3_like: d.refs[2] ? d.refs[2].like : "",
+      idea_link: d.ideaLink || "", idea_notes: d.ideaNotes || "",
+      project: d.project, timeline: d.timeline, budget: d.budget === "$0" ? "$0 (splits only)" : d.budget,
+      email: d.email, instagram: d.instagram || "", whatsapp: d.whatsapp || "", notes: d.notes || "",
+      website: d.website || "",
+    };
+  }
+  async function send(){
+    const b = $("send"); b.disabled = true; b.textContent = "Sending...";
+    $("serr").innerHTML = "";
+    if (!ENDPOINT){ setTimeout(finish, 500); return; }
+    try {
+      // text/plain + no-cors keeps this a simple request that Apps Script accepts
+      await fetch(ENDPOINT, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload())});
+      finish();
+    } catch {
+      b.disabled = false; b.textContent = "Send brief";
+      $("serr").innerHTML = `<p class="serr">Your brief couldn't be sent. Check your connection and try again, or email it to <a href="mailto:${EMAIL}">${EMAIL}</a>.</p>`;
+      size();
+    }
+  }
+  let sentTo = "", sentName = "";
+  function finish(){
+    sentTo = d.email; sentName = d.artist;
+    d = blank(); step = maxStep = 0; mode = "done";
+    try { localStorage.removeItem(STORE); } catch {}
+    draw(); toTop();
+  }
+  function doneView(){
+    card.innerHTML = `<div class="done"><img src="logo-gold.png" alt=""><div class="k">Brief received</div><h2>Thank you, ${esc(sentName)}</h2>
+      <p>I'll go through your brief and references and get back to you at <b>${esc(sentTo)}</b>.</p>
+      <button type="button" class="btn ghost" id="again">Start a new brief</button></div>`;
+    size();
+  }
+
+  // ====== EMBED (lets the website size the frame and scroll to its top) ======
+  function size(){ if (embedded) parent.postMessage({mdBrief: "height", h: $("wrap").offsetHeight}, "*"); }
+  function toTop(){ if (embedded) parent.postMessage({mdBrief: "top"}, "*"); else $("wrap").scrollIntoView({block: "start"}); }
+  function scrollTo(el){ if (embedded) parent.postMessage({mdBrief: "scroll", y: el.getBoundingClientRect().top + scrollY}, "*"); else el.scrollIntoView({block: "center", behavior: "smooth"}); }
+  if (window.ResizeObserver) new ResizeObserver(size).observe($("wrap"));
+  addEventListener("resize", size);
+
+  draw();
+})();
+</script>
+</body>
+</html>

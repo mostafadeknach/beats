@@ -1,0 +1,19 @@
+<div id="md-brief-wrap"></div>
+<script>
+(function () {
+  var ORIGIN = "https://beats.mostafadeknach.com";
+  var f = document.createElement("iframe");
+  f.src = ORIGIN + "/brief/#embed";
+  f.title = "Custom beat brief";
+  f.allow = "autoplay";
+  f.style.cssText = "width:100%;border:0;display:block;height:1100px;background:#121212";
+  document.getElementById("md-brief-wrap").appendChild(f);
+  function go(y) { window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY + y, behavior: "smooth" }); }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== ORIGIN || !e.data || !e.data.mdBrief) return;
+    if (e.data.mdBrief === "height") f.style.height = e.data.h + "px";
+    if (e.data.mdBrief === "top" && f.getBoundingClientRect().top < 0) go(-100);
+    if (e.data.mdBrief === "scroll") go(e.data.y - 200);
+  });
+})();
+</script>
