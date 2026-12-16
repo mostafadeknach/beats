@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beats | Mostafa Deknach</title>
+<meta name="claude:search" content="A dark beat store style preview player with cover art, play buttons, a waveform seek bar and filters for microtonal, BPM, maqam or scale, root, time signature, groove, mood, lead instrument, region and genre. Each beat has a record-yourself studio, a share button and a request button with email, Instagram and contact form options. Similar to a BeatStars track list, preview only.">
+<meta name="description" content="Preview exclusive beats by Mostafa Deknach: oriental maqams, buzuq and microtonal sounds fused with trap, drill and R&B. Each beat goes to one artist only.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#121212; --slate:#38404E; --white:#F0F0F0; --gold:#DAA520; --ruby:#9B111E;
+    --muted:rgba(240,240,240,.62); --line:rgba(240,240,240,.10); --panel:#181A1E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--black);color:var(--white)}
+  body{font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px 20px 32px}
+  .embedded .wrap{padding-top:8px}
+
+
+  /* filters */
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+  .search{flex:1;position:relative}
+  .search input{width:100%;height:44px;background:var(--panel);border:1px solid var(--line);padding:0 14px 0 40px;outline:none}
+  .search input:focus{border-color:var(--gold)}
+  .search svg{position:absolute;left:13px;top:13px;opacity:.55}
+  .ftoggle{display:none;height:44px;padding:0 16px;border:1px solid var(--line);background:var(--panel);font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;letter-spacing:.14em}
+  .ftoggle b{color:var(--gold)}
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
+  .f label,.flabel{display:block;font-family:Montserrat,sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .f select{width:100%;height:40px;appearance:none;-webkit-appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23F0F0F0' fill-opacity='.6'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);padding:0 30px 0 12px;outline:none;border-radius:0}
+  .f select:focus{border-color:var(--gold)}
+  .f select.on{border-color:var(--gold);color:var(--gold)}
+  .quick{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:4px 0 18px}
+  .q1{text-align:center}
+  .q1 .flabel{text-align:center}
+  .ico{display:inline-block;width:15px;height:15px;margin-right:7px;vertical-align:-3px;color:var(--gold);font-style:normal}
+  .ico svg{width:100%;height:100%;display:block;overflow:visible}
+  .seg{display:inline-flex;border:1px solid var(--line)}
+  .seg button{height:40px;padding:0 16px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button:hover{color:var(--white)}
+  .seg button.on{background:var(--gold);color:var(--black)}
+  .meta{display:flex;justify-content:space-between;gap:16px;align-items:center;height:40px;color:var(--muted);font-size:13px;margin:6px 0 8px}
+  .meta button{color:var(--gold);font-weight:600;font-size:13px}
+  .meta button[hidden]{display:none}
+
+  /* list */
+  .list{border-top:1px solid var(--line)}
+  .beat{border-bottom:1px solid var(--line)}
+  .beat.playing{background:var(--panel)}
+  .line{display:grid;grid-template-columns:72px minmax(0,1.7fr) minmax(0,1.4fr) 64px 196px;gap:18px;align-items:center;padding:12px 12px 12px 0}
+  .cov{position:relative;width:72px;height:72px;display:block}
+  .cov img{width:100%;height:100%;object-fit:cover;display:block}
+  .cov .pp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,18,18,.35);opacity:0;transition:opacity .15s}
+  .cov:hover .pp,.beat.playing .cov .pp,.cov:focus-visible .pp{opacity:1}
+  .pp i{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center}
+  .title{font-family:Montserrat,sans-serif;font-weight:900;font-size:17px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .beat.playing .title{color:var(--gold)}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:11.5px;font-weight:600;letter-spacing:.04em;padding:4px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;cursor:pointer}
+  .tag:hover{border-color:var(--muted);color:var(--white)}
+  .tag.mt{border-color:rgba(218,165,32,.55);color:var(--gold)}
+  .bpmcell{font-family:Montserrat,sans-serif;font-weight:700;font-size:14px;text-align:right}
+  .bpmcell small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:10.5px;letter-spacing:.16em;color:var(--muted)}
+  .req{height:40px;width:100%;background:var(--gold);color:var(--black);font-family:Montserrat,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em}
+  .req:hover{background:#e6b53a}
+  .acts{display:flex;gap:6px;position:relative}
+  .shr{width:40px;height:40px;flex:none;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .shr:hover{border-color:var(--muted)}
+  .tip{position:absolute;right:0;bottom:calc(100% + 6px);background:var(--white);color:var(--black);font-size:12px;font-weight:600;padding:5px 9px;white-space:nowrap;pointer-events:none}
+
+  /* expanded player */
+  .pl{display:none;grid-template-columns:auto auto auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:0 12px 16px 90px}
+  .beat.playing .pl{display:grid}
+  .ctl{width:34px;height:34px;display:flex;align-items:center;justify-content:center;opacity:.8}
+  .ctl:hover{opacity:1}
+  .ctl.main{width:40px;height:40px;border-radius:50%;background:var(--white);opacity:1}
+  .wave{min-width:0;overflow:hidden;height:44px;display:flex;align-items:center;gap:2px;cursor:pointer;touch-action:none}
+  .wave span{flex:1;background:var(--slate);min-width:1px;border-radius:1px}
+  .wave span.done{background:var(--gold)}
+  .time{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);min-width:84px;text-align:right}
+
+  .mbpm{display:none}
+  .nw{white-space:nowrap}
+  .recb{height:36px;padding:0 14px;border:1px solid var(--gold);color:var(--gold);font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.14em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .recb:hover{background:rgba(218,165,32,.1)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ruby);box-shadow:0 0 0 2px rgba(155,17,30,.35)}
+  .studio{margin:0 12px 16px 90px;padding:18px 18px 16px;border:1px solid var(--slate);background:var(--black)}
+  .studio h3{font-family:Montserrat,sans-serif;font-weight:900;font-size:14px;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+  .studio p{color:var(--muted);font-size:13px;margin:6px 0 14px}
+  .studio .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .sbtn{height:40px;padding:0 16px;border:1px solid var(--line);font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+  .sbtn:hover{border-color:var(--muted)}
+  .sbtn.gold{background:var(--gold);border-color:var(--gold);color:var(--black);font-family:Montserrat,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em}
+  .sbtn.rec{background:var(--ruby);border-color:var(--ruby);color:var(--white);font-family:Montserrat,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em}
+  .meter{flex:1;min-width:120px;height:6px;background:var(--slate);position:relative;overflow:hidden}
+  .meter b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .06s}
+  .rtime{font-variant-numeric:tabular-nums;color:var(--white);font-weight:600;font-size:13px;min-width:44px}
+  .mix{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;align-items:center;color:var(--muted);font-size:12.5px}
+  .mix label{display:flex;align-items:center;gap:8px}
+  .mix input[type=range]{width:110px;accent-color:var(--gold)}
+  .nudge{display:flex;align-items:center;gap:6px}
+  .nudge button{width:28px;height:28px;border:1px solid var(--line);font-weight:700}
+  .serr{color:var(--white);font-size:13px;margin-top:10px}
+  .empty{padding:56px 0;text-align:center;color:var(--muted)}
+  .empty button{color:var(--gold);font-weight:600;margin-top:8px}
+  .note{color:var(--muted);font-size:12.5px;margin-top:20px;letter-spacing:.02em}
+
+  /* request dialog */
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .dlg.open{display:flex}
+  .embedded .dlg{position:absolute;bottom:auto;min-height:100%;align-items:flex-start}
+  .box{background:var(--black);border:1px solid var(--slate);width:100%;max-width:420px;padding:26px 24px 22px;position:relative}
+  .box .x{position:absolute;right:10px;top:10px;width:34px;height:34px;font-size:22px;color:var(--muted)}
+  .box .k{font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:var(--gold)}
+  .box h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:26px;letter-spacing:.02em;text-transform:uppercase;margin:6px 0 8px}
+  .box p{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--line);margin-top:8px;text-align:left;text-decoration:none;color:var(--white)}
+  .opt:hover{border-color:var(--gold)}
+  .opt b{display:block;font-weight:600}
+  .opt small{color:var(--muted);font-size:12.5px}
+  .opt svg{flex:none}
+  .copied{font-size:12.5px;color:var(--gold);margin-top:12px;min-height:18px}
+
+  @media (max-width:860px){
+    .wrap{padding:16px 14px 24px}
+    .ftoggle{display:block}
+    .fpanel{display:none}
+    .fpanel.open{display:block}
+    .filters{grid-template-columns:1fr 1fr}
+    .quick{gap:14px;margin-top:6px}
+    .q1{width:100%}
+    .seg{display:flex}
+    .seg button{flex:1;padding:0 6px;font-size:12.5px}
+    #bpms button{padding:0 2px;font-size:12px}
+    .line{grid-template-columns:60px minmax(0,1fr) auto;gap:12px;padding:12px 0}
+    .cov{width:60px;height:60px}
+    .cov .pp{opacity:1;background:rgba(18,18,18,.15)}
+    .pp i{width:30px;height:30px}
+    .tags{grid-column:1/-1;grid-row:2;margin-top:-2px}
+    .bpmcell{display:none}
+    .mbpm{display:inline;white-space:nowrap}
+    .req{width:auto;padding:0 14px;height:38px}
+    .shr{width:38px;height:38px}
+    .title{font-size:15.5px}
+    .pl{padding:0 0 14px;grid-template-columns:auto auto auto minmax(0,1fr);gap:10px}
+    .wave{gap:1px}
+    .time{grid-column:1/3;text-align:left;margin-top:-6px}
+    .recb{grid-column:3/-1;justify-self:end;margin-top:-10px}
+    .studio{margin:0 0 14px;padding:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search beats" aria-label="Search beats">
+    </div>
+    <button class="ftoggle" id="ftoggle" aria-expanded="false">MORE FILTERS <b id="fcount"></b></button>
+  </div>
+
+  <div class="quick">
+      <div class="q1">
+        <span class="flabel"><i class="ico" id="icoMicro"></i>Microtonal</span>
+        <div class="seg" id="micro">
+          <button data-v="" class="on">All</button><button data-v="yes">Yes</button><button data-v="no">No</button>
+        </div>
+      </div>
+      <div class="q1">
+        <span class="flabel"><i class="ico" id="icoBpm"></i>BPM</span>
+        <div class="seg" id="bpms"></div>
+      </div>
+    </div>
+  <div class="fpanel" id="fpanel">
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="meta"><span id="count"></span><button id="reset" hidden>Clear filters</button></div>
+
+  <div class="list" id="list"></div>
+  <p class="note">Previews are tagged. Each beat is sold exclusively to one artist, then taken down.</p>
+</div>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="box">
+    <button class="x" id="dlgX" aria-label="Close">×</button>
+    <div class="k">REQUEST THIS BEAT</div>
+    <h2 id="dlgTitle"></h2>
+    <p>Each beat goes to one artist only. Send a message and I'll get back to you.</p>
+    <a class="opt" id="optMail" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg>
+      <span><b>Email</b><small>Opens your email with the beat name filled in</small></span></a>
+    <a class="opt" id="optIg" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="#DAA520"/></svg>
+      <span><b>Instagram DM</b><small>Copies your message, then opens the chat</small></span></a>
+    <a class="opt" id="optForm" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><path d="M4 4h16v12H8l-4 4z"/></svg>
+      <span><b>Contact form</b><small>Copies your message, then opens the contact page</small></span></a>
+    <div class="copied" id="copied"></div>
+  </div>
+</div>
+
+<audio id="audio" preload="none" controlslist="nodownload"></audio>
+
+<script>
+(() => {
+  const SITE = "https://mostafadeknach.com";
+  const EMAIL = "contact@mostafadeknach.com";
+  const IG = "https://ig.me/m/mostafa_deknach";
+  const CONTACT = SITE + "/contact";
+  const FILTERS = [            // [csv column, label, "All" text]
+    ["maqam", "Scale / Mode / Maqam", "All scales"],
+    ["root", "Root", "All roots"],
+    ["time", "Time signature", "All time signatures"],
+    ["groove", "Groove", "All grooves"],
+    ["mood", "Mood", "All moods"],
+    ["lead", "Lead", "All leads"],
+    ["region", "Region", "All regions"],
+    ["genre", "Genre", "All genres"],
+  ];
+  // Maqamat that match a Western scale show both names, Western first. Typing either name in beats.csv works.
+  const SCALES = [
+    ["Major / Ajam", "major", "ajam", "ajam ashiran"],
+    ["Minor / Nahawand", "minor", "natural minor", "nahawand", "nahawand / minor"],
+    ["Phrygian / Kurd", "phrygian", "kurd", "kurdi"],
+    ["Phrygian Dominant / Hijaz", "phrygian dominant", "hijaz", "hijaz / phrygian dominant"],
+    ["Double Harmonic / Hijazkar", "double harmonic", "hijazkar", "hijaz kar"],
+    ["Hungarian Minor / Nawa Athar", "hungarian minor", "nawa athar", "nawathar"],
+    ["Ukrainian Dorian / Nikriz", "ukrainian dorian", "nikriz"],
+  ];
+  const scaleName = v => { const k = v.trim().toLowerCase(); const m = SCALES.find(r => r[0].toLowerCase() === k || r.slice(1).includes(k)); return m ? m[0] : v.trim(); };
+  const ICO = {"micro": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M6 1v13.5M6 14.5C10.6 12.6 12.4 9.6 10.4 8.3 9 7.4 7.3 8 6 9.6\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M3.4 6.4L8.6 4\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "bpm": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><path d=\"M5.6 1.8h4.8L13 14.5H3z\"/><path d=\"M3.6 11.6h8.8M8 11.6L11.6 3.5\"/></svg>", "time": "<svg viewBox=\"0 0 16 16\"><text x=\"8\" y=\"7.4\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text><text x=\"8\" y=\"15\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text></svg>", "maqam": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M0 3.5h16M0 6.5h16M0 9.5h16M0 12.5h16\" stroke-width=\".9\" opacity=\".7\"/><path d=\"M6 1v10.5M6 11.5c2.8 0 4-1.3 4-2.4 0-1.2-1.1-1.8-2.2-1.8-.7 0-1.3.3-1.8.7\" stroke-width=\"1.5\"/></svg>", "root": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M0 5h16M0 11h16\" stroke-width=\".9\" opacity=\".7\"/><ellipse cx=\"8\" cy=\"8\" rx=\"3.6\" ry=\"2.5\" transform=\"rotate(-18 8 8)\" stroke-width=\"1.6\"/></svg>", "groove": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><ellipse cx=\"8\" cy=\"6.5\" rx=\"6\" ry=\"2.2\"/><path d=\"M2 6.5v4.3C2 12 4.7 13.2 8 13.2s6-1.2 6-2.4V6.5M10.5 1.5L8.4 5.4M13.5 2.5L9.2 5.6\"/></svg>", "mood": "<svg viewBox=\"0 0 16 16\"><path d=\"M10.5 1.8A6.4 6.4 0 1 0 14.4 10 5 5 0 0 1 10.5 1.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>", "lead": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"5\" cy=\"11\" r=\"3.5\"/><path d=\"M7.5 8.5L14 2M12.3 1.4l2.3 2.3\"/><circle cx=\"5\" cy=\"11\" r=\".8\" fill=\"currentColor\"/></svg>", "region": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><path d=\"M10.6 5.4L9.2 9.2 5.4 10.6 6.8 6.8z\" fill=\"currentColor\" stroke-linejoin=\"round\"/></svg>", "genre": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 3.8a4.2 4.2 0 0 0-4.2 4.2\" opacity=\".6\"/></svg>"};
+  const CHROMA = ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B"];
+
+  // Website page that holds the player. Share links point here: <PAGE>#<beat-name>
+  const PAGE = "https://mostafadeknach.com/beats";
+  // The website embeds the player as .../#embed (plus &<beat-name> when a shared link was opened)
+  const tokens = location.hash.slice(1).split("&").filter(Boolean);
+  const embedded = tokens.includes("embed") && window.self !== window.top;
+  const wanted = tokens.find(t => t !== "embed") || "";
+  if (embedded) document.documentElement.classList.add("embedded");
+
+  const $ = id => document.getElementById(id);
+  const audio = $("audio");
+  let beats = [], view = [], cur = -1, state = {q:"", micro:"", bpm:0};
+  const BPMS = [["All", 0, 999], ["Under 90", 0, 89], ["90–110", 90, 109], ["110–130", 110, 129], ["130–150", 130, 149], ["150+", 150, 999]];
+
+  // ---------- data ----------
+  function parseCSV(txt){
+    const rows = [];
+    let row = [], f = "", q = false;
+    for (let i = 0; i < txt.length; i++){
+      const c = txt[i];
+      if (q){ if (c === '"' && txt[i+1] === '"'){ f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ","){ row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r"){ if (c === "\r" && txt[i+1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += c;
+    }
+    if (f || row.length){ row.push(f); rows.push(row); }
+    const head = rows.shift().map(h => h.trim().toLowerCase());
+    return rows.filter(r => r.some(v => v.trim())).map(r => {
+      const o = {}; head.forEach((h, i) => o[h] = (r[i] || "").trim()); return o;
+    });
+  }
+  const slugify = t => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const multi = v => v.split("/").map(s => s.trim()).filter(Boolean);
+  const pretty = n => n.replace(/^([A-G])b$/, "$1♭").replace(/^([A-G])#$/, "$1♯");
+
+  function prep(o, i){
+    return {
+      i, title: o.title, slug: slugify(o.title), bpm: parseInt(o.bpm, 10) || 0,
+      maqam: o.maqam ? scaleName(o.maqam) : "", root: o.root, time: o.time_signature || "", groove: multi(o.groove || ""), mood: multi(o.mood || ""),
+      micro: /^y/i.test(o.microtonal),
+      lead: multi(o.lead), region: multi(o.region), genre: multi(o.genre),
+      cover: o.cover ? (/^https?:/.test(o.cover) ? o.cover : "covers/" + o.cover) : "",
+      audio: /^https?:/.test(o.audio) ? o.audio : "audio/" + o.audio,
+      peaks: peaks(o.title),
+    };
+  }
+  function peaks(seed){ // decorative waveform, stable per beat
+    let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const out = [];
+    for (let k = 0; k < 90; k++){
+      h = (h * 1103515245 + 12345) >>> 0;
+      const env = 0.55 + 0.45 * Math.sin(k / 90 * Math.PI);
+      out.push(Math.max(.14, env * (0.35 + (h % 1000) / 1540)));
+    }
+    return out;
+  }
+
+  // ---------- filters ----------
+  const sel = {};
+  function buildFilters(){
+    $("icoMicro").innerHTML = ICO.micro; $("icoBpm").innerHTML = ICO.bpm;
+    const box = $("filters");
+    FILTERS.forEach(([key, label, all]) => {
+      const vals = new Set();
+      beats.forEach(b => [].concat(b[key]).forEach(v => v && vals.add(v)));
+      let list = [...vals];
+      list.sort(key === "root" ? (a, b) => CHROMA.indexOf(a) - CHROMA.indexOf(b) : (a, b) => a.localeCompare(b));
+      const d = document.createElement("div"); d.className = "f";
+      const id = "f_" + key;
+      d.innerHTML = `<label for="${id}"><i class="ico">${ICO[key]}</i>${label}</label><select id="${id}"><option value="">${all}</option>${
+        list.map(v => `<option value="${esc(v)}">${esc(key === "root" ? pretty(v) : v)}</option>`).join("")}</select>`;
+      box.appendChild(d);
+      sel[key] = d.querySelector("select");
+      sel[key].addEventListener("change", () => { sel[key].classList.toggle("on", !!sel[key].value); render(); });
+    });
+    $("bpms").innerHTML = BPMS.map((r, k) => `<button data-k="${k}" class="${k === 0 ? "on" : ""}">${r[0]}</button>`).join("");
+    $("bpms").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      [...$("bpms").children].forEach(x => x.classList.toggle("on", x === b));
+      state.bpm = +b.dataset.k; render();
+    });
+    $("micro").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      [...$("micro").children].forEach(x => x.classList.toggle("on", x === b));
+      state.micro = b.dataset.v; render();
+    });
+    $("q").addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); render(); });
+    $("reset").addEventListener("click", resetAll);
+    $("ftoggle").addEventListener("click", () => {
+      const o = $("fpanel").classList.toggle("open"); $("ftoggle").setAttribute("aria-expanded", o); size();
+    });
+  }
+  function resetAll(){
+    Object.values(sel).forEach(s => { s.value = ""; s.classList.remove("on"); });
+    state.micro = ""; [...$("micro").children].forEach((x, i) => x.classList.toggle("on", i === 0));
+    state.bpm = 0; [...$("bpms").children].forEach((x, i) => x.classList.toggle("on", i === 0));
+    state.q = ""; $("q").value = ""; render();
+  }
+  function setFilter(key, val){
+    if (!sel[key]) return;
+    sel[key].value = val; sel[key].classList.add("on"); render();
+  }
+  function activeCount(){
+    let n = Object.values(sel).filter(s => s.value).length;
+    if (state.micro) n++;
+    if (state.bpm) n++;
+    return n;
+  }
+  function match(b){
+    for (const [key] of FILTERS){
+      const v = sel[key].value; if (v && ![].concat(b[key]).includes(v)) return false;
+    }
+    if (state.micro === "yes" && !b.micro) return false;
+    if (state.micro === "no" && b.micro) return false;
+    if (state.bpm){ const [, lo, hi] = BPMS[state.bpm]; if (b.bpm < lo || b.bpm > hi) return false; }
+    if (state.q){
+      const hay = [b.title, b.maqam, b.root, b.time, ...b.groove, ...b.mood, ...b.lead, ...b.region, ...b.genre, b.micro ? "microtonal" : ""].join(" ").toLowerCase();
+      if (!hay.includes(state.q)) return false;
+    }
+    return true;
+  }
+
+  // ---------- render ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ICON = {
+    play:'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="#121212"/></svg>',
+    pause:'<svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#121212"/></svg>',
+    prev:'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="#F0F0F0"/></svg>',
+    share:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F0F0F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg>',
+    check:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+    next:'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="#F0F0F0"/></svg>',
+  };
+  function render(){
+    view = beats.filter(match);
+    const n = activeCount();
+    const nd = Object.values(sel).filter(x => x.value).length;
+    $("fcount").textContent = nd ? `(${nd})` : "";
+    $("reset").hidden = !(n || state.q);
+    $("count").textContent = `${view.length} ${view.length === 1 ? "beat" : "beats"}`;
+    const list = $("list");
+    if (!view.length){
+      list.innerHTML = `<div class="empty">No beats match these filters.<br><button id="r2">Clear filters</button></div>`;
+      $("r2").onclick = resetAll; size(); return;
+    }
+    list.innerHTML = view.map(b => {
+      const on = b.i === cur;
+      const tags = [
+        b.micro ? `<span class="tag mt" data-micro="yes">Microtonal</span>` : "",
+        ...b.mood.map(v => `<span class="tag" data-k="mood" data-v="${esc(v)}">${esc(v)}</span>`),
+        ...b.lead.map(v => `<span class="tag" data-k="lead" data-v="${esc(v)}">${esc(v)}</span>`),
+        ...b.region.map(v => `<span class="tag" data-k="region" data-v="${esc(v)}">${esc(v)}</span>`),
+        ...b.genre.map(v => `<span class="tag" data-k="genre" data-v="${esc(v)}">${esc(v)}</span>`),
+      ].join("");
+      const sub = [b.maqam && b.root ? `${esc(b.maqam)} on ${esc(pretty(b.root))}` : esc(b.maqam || ""), ];
+      return `<div class="beat${on ? " playing" : ""}" data-i="${b.i}">
+        <div class="line">
+          <button class="cov" data-act="toggle" aria-label="Play ${esc(b.title)}">
+            ${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(b.title)} cover art" loading="lazy">` : ""}
+            <span class="pp"><i>${on && !audio.paused ? ICON.pause : ICON.play}</i></span></button>
+          <div style="min-width:0"><div class="title" data-act="toggle">${esc(b.title)}</div>
+            <div class="sub">${[`<span class="mbpm">${b.bpm} BPM</span>`, sub.join(""), b.time ? esc(b.time) : "", b.groove.length ? `${b.groove.map(esc).join(" / ")}` : ""].filter(Boolean).map((x, k) => `<span class="${k === 1 ? "" : "nw"}${k === 0 ? " mbpm" : ""}">${k > 1 ? "· " : k === 1 ? '<span class="mbpm">· </span>' : ""}${x}</span>`).join(" ")}</div></div>
+          <div class="tags">${tags}</div>
+          <div class="bpmcell">${b.bpm}<small>BPM</small></div>
+          <div class="acts"><button class="req" data-act="req">REQUEST</button><button class="shr" data-act="share" aria-label="Share ${esc(b.title)}" title="Share">${ICON.share}</button></div>
+        </div>
+        <div class="pl">
+          <button class="ctl" data-act="prev" aria-label="Previous">${ICON.prev}</button>
+          <button class="ctl main" data-act="toggle" aria-label="Play or pause">${on && !audio.paused ? ICON.pause : ICON.play}</button>
+          <button class="ctl" data-act="next" aria-label="Next">${ICON.next}</button>
+          <div class="wave" data-act="seek">${b.peaks.map(p => `<span style="height:${Math.round(p * 100)}%"></span>`).join("")}</div>
+          <div class="time">0:00 / 0:00</div>
+          <button class="recb" data-act="rec"><i class="dot"></i>RECORD YOURSELF</button>
+        </div></div>`;
+    }).join("");
+    progress(); placeStudio(); size();
+  }
+
+  // ---------- playback ----------
+  function play(i){
+    const b = beats[i];
+    if (cur !== i){ cur = i; audio.src = b.blob || b.audio; audio.currentTime = 0; }
+    audio.play().catch(() => {});
+    render();
+  }
+  function toggle(i){ if (cur === i && !audio.paused){ audio.pause(); } else play(i); }
+  function step(d){
+    if (!view.length) return;
+    let k = view.findIndex(b => b.i === cur);
+    k = (k + d + view.length) % view.length;
+    play(view[k].i);
+  }
+  const fmt = s => isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+  function progress(){
+    const el = document.querySelector(`.beat[data-i="${cur}"]`); if (!el) return;
+    const d = audio.duration || 0, t = audio.currentTime || 0, r = d ? t / d : 0;
+    const bars = el.querySelectorAll(".wave span"), lim = Math.round(r * bars.length);
+    bars.forEach((s, k) => s.classList.toggle("done", k < lim));
+    el.querySelector(".time").textContent = `${fmt(t)} / ${fmt(d)}`;
+  }
+  function icons(){
+    const el = document.querySelector(`.beat[data-i="${cur}"]`); if (!el) return;
+    const ic = audio.paused ? ICON.play : ICON.pause;
+    el.querySelector(".pp i").innerHTML = ic; el.querySelector(".ctl.main").innerHTML = ic;
+  }
+  audio.addEventListener("timeupdate", progress);
+  audio.addEventListener("loadedmetadata", progress);
+  audio.addEventListener("play", icons); audio.addEventListener("pause", icons);
+  audio.addEventListener("ended", () => step(1));
+  audio.addEventListener("error", () => {   // some hosts block direct media: load it as a blob instead
+    const b = beats[cur]; if (!b || b.blob) return;
+    fetch(b.audio).then(r => r.blob()).then(x => { b.blob = URL.createObjectURL(x); audio.src = b.blob; audio.play().catch(() => {}); }).catch(() => {});
+  });
+
+  function seekAt(wave, x){
+    const r = wave.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (x - r.left) / r.width));
+    if (audio.duration) audio.currentTime = p * audio.duration;
+    progress();
+  }
+  $("list").addEventListener("pointerdown", e => {
+    const w = e.target.closest(".wave"); if (!w) return;
+    seekAt(w, e.clientX);
+    const mv = ev => seekAt(w, ev.clientX);
+    const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", mv); addEventListener("pointerup", up);
+  });
+  $("list").addEventListener("click", e => {
+    const tag = e.target.closest(".tag");
+    if (tag){
+      if (tag.dataset.micro){ $("micro").children[1].click(); }
+      else setFilter(tag.dataset.k, tag.dataset.v);
+      return;
+    }
+    const a = e.target.closest("[data-act]"); if (!a) return;
+    const i = +a.closest(".beat").dataset.i;
+    const act = a.dataset.act;
+    if (act === "toggle") toggle(i);
+    else if (act === "prev") step(-1);
+    else if (act === "next") step(1);
+    else if (act === "req") openReq(beats[i]);
+    else if (act === "share") share(beats[i], a);
+    else if (act === "rec") openStudio(beats[i]);
+  });
+  document.addEventListener("contextmenu", e => { if (e.target.closest(".cov,.wave")) e.preventDefault(); });
+
+  // ---------- request ----------
+  let msg = "";
+  function openReq(b){
+    msg = `Hi Mostafa, I'd like to request the exclusive beat "${b.title}" (${b.bpm} BPM, ${b.maqam} on ${b.root}${b.time ? ", " + b.time : ""}).`;
+    $("dlgTitle").textContent = b.title;
+    $("optMail").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Beat request: " + b.title)}&body=${encodeURIComponent(msg + "\n\nName:\nArtist name:\nLinks to my music:\n")}`;
+    $("optIg").href = IG; $("optForm").href = CONTACT;
+    $("copied").textContent = "";
+    $("dlg").classList.add("open");
+    const box = $("dlg").querySelector(".box");
+    if (embedded){
+      const row = document.querySelector(`.beat[data-i="${b.i}"]`);
+      const docH = $("dlg").dataset.h = document.querySelector(".wrap").offsetHeight;
+      const bh = box.offsetHeight;
+      const top = Math.max(10, Math.min(row.offsetTop - 60, docH - bh - 10));
+      box.style.marginTop = top + "px";
+      $("dlg").style.height = Math.max(docH, top + bh + 20) + "px";
+      parent.postMessage({mdBeats: "height", h: Math.max(docH, top + bh + 20)}, "*");
+    }
+  }
+  function closeReq(){ $("dlg").classList.remove("open"); $("dlg").style.height = ""; size(); }
+  $("dlgX").onclick = closeReq;
+  $("dlg").addEventListener("click", e => { if (e.target === $("dlg")) closeReq(); });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape") closeReq();
+    if (e.key === " " && cur >= 0 && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){ e.preventDefault(); toggle(cur); }
+  });
+  async function copy(){
+    try { await navigator.clipboard.writeText(msg); $("copied").textContent = "Message copied. Paste it in the chat."; }
+    catch { $("copied").textContent = msg; }
+  }
+  $("optIg").addEventListener("click", copy);
+  $("optForm").addEventListener("click", copy);
+
+  // ---------- embed height (lets the website size the frame to fit) ----------
+  function size(){ if (embedded && !$("dlg").classList.contains("open")) parent.postMessage({mdBeats: "height", h: document.querySelector(".wrap").offsetHeight}, "*"); }
+  addEventListener("resize", size);
+
+  // ---------- record yourself (stays on the visitor's device, nothing is uploaded) ----------
+  const studio = document.createElement("div"); studio.className = "studio";
+  let st = null, ctx = null;
+  const MIC = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  function placeStudio(){
+    if (!st) return studio.remove();
+    const row = document.querySelector(`.beat[data-i="${st.beat.i}"]`);
+    if (row && studio.parentNode !== row) row.appendChild(studio);
+    if (!row) studio.remove();
+  }
+  function openStudio(b){
+    audio.pause();
+    if (st && st.beat.i !== b.i) closeStudio();
+    if (!st) st = {beat: b, phase: "idle", voice: null, offset: 0, nudge: 0, vVol: 1, bVol: .8};
+    drawStudio(); placeStudio(); size();
+  }
+  function closeStudio(){ stopAll(); if (st && st.stream) st.stream.getTracks().forEach(t => t.stop()); st = null; placeStudio(); size(); }
+  const tfmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  function drawStudio(){
+    const p = st.phase, b = st.beat;
+    const head = `<h3>${MIC}Record yourself on ${esc(b.title)}</h3>`;
+    if (p === "idle" || p === "error") studio.innerHTML = head +
+      `<p>Put on headphones, press record and sing or rap over the beat. Your take stays on your device and is never uploaded.</p>
+       <div class="row"><button class="sbtn rec" data-s="rec"><i class="dot" style="background:#F0F0F0;box-shadow:none"></i>START RECORDING</button>
+       <button class="sbtn" data-s="close">Close</button></div>${p === "error" ? `<div class="serr">${st.err}</div>` : ""}`;
+    else if (p === "loading") studio.innerHTML = head + `<p>Getting the beat and your microphone ready…</p>`;
+    else if (p === "rec") studio.innerHTML = head +
+      `<p>Recording. The beat is playing in your headphones.</p>
+       <div class="row"><button class="sbtn rec" data-s="stop">■ STOP</button><span class="rtime" id="rtime">0:00</span><div class="meter"><b id="lvl"></b></div></div>`;
+    else if (p === "take" || p === "play") studio.innerHTML = head +
+      `<p>Here's your take on ${esc(b.title)}. Only you can hear it.</p>
+       <div class="row">
+         <button class="sbtn gold" data-s="${p === "play" ? "pause" : "play"}">${p === "play" ? "■ STOP" : "▶ PLAY MY TAKE"}</button>
+         <button class="sbtn" data-s="rec">↺ Record again</button>
+         <button class="sbtn" data-s="req">Request this beat</button>
+         <button class="sbtn" data-s="close">Close</button>
+       </div>
+       <div class="mix">
+         <label>Voice <input type="range" min="0" max="1.5" step=".05" value="${st.vVol}" data-m="v"></label>
+         <label>Beat <input type="range" min="0" max="1.2" step=".05" value="${st.bVol}" data-m="b"></label>
+         <span class="nudge">Timing <button data-s="early" aria-label="Voice earlier">−</button><span id="nud">${st.nudge > 0 ? "+" : ""}${st.nudge} ms</span><button data-s="late" aria-label="Voice later">+</button></span>
+       </div>`;
+  }
+  async function beatBuffer(b){
+    if (!b.buf){
+      const ab = await (await fetch(b.blob || b.audio)).arrayBuffer();
+      b.buf = await ctx.decodeAudioData(ab);
+    }
+    return b.buf;
+  }
+  function stopAll(){
+    if (!st) return;
+    (st.nodes || []).forEach(n => { try { n.stop(); } catch {} });
+    st.nodes = [];
+    cancelAnimationFrame(st.raf || 0);
+    if (st.proc){ st.proc.disconnect(); st.src && st.src.disconnect(); st.proc = null; }
+  }
+  async function startRec(){
+    stopAll(); audio.pause();
+    st.phase = "loading"; drawStudio();
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      await ctx.resume();
+      if (!st.stream) st.stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+      const buf = await beatBuffer(st.beat);
+      const src = ctx.createMediaStreamSource(st.stream);
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const mute = ctx.createGain(); mute.gain.value = 0;
+      const chunks = []; let first = null, peak = 0;
+      proc.onaudioprocess = e => {
+        const d = e.inputBuffer.getChannelData(0);
+        if (first === null) first = ctx.currentTime - d.length / ctx.sampleRate;
+        chunks.push(new Float32Array(d));
+        for (let k = 0; k < d.length; k += 64) peak = Math.max(peak, Math.abs(d[k]));
+      };
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+      const bs = ctx.createBufferSource(); bs.buffer = buf; bs.connect(ctx.destination);
+      const T = ctx.currentTime + 0.25; bs.start(T);
+      bs.onended = () => { if (st && st.phase === "rec") stopRec(); };
+      Object.assign(st, {phase: "rec", src, proc, nodes: [bs], chunks, T, getFirst: () => first});
+      drawStudio();
+      const tick = () => {
+        if (!st || st.phase !== "rec") return;
+        const e = Math.max(0, ctx.currentTime - T); const rt = $("rtime"); if (rt) rt.textContent = tfmt(e);
+        const l = $("lvl"); if (l) l.style.width = Math.min(100, peak * 140) + "%"; peak *= .85;
+        st.raf = requestAnimationFrame(tick);
+      };
+      tick(); size();
+    } catch (e){
+      st.phase = "error";
+      st.err = e && e.name === "NotAllowedError" ? "Microphone access was blocked. Allow the microphone for this site in your browser, then try again." :
+        "Recording isn't available in this browser. Try Chrome or Safari on your phone or computer.";
+      drawStudio();
+    }
+  }
+  function stopRec(){
+    const chunks = st.chunks, first = st.getFirst();
+    stopAll();
+    const n = chunks.reduce((a, c) => a + c.length, 0);
+    if (!n){ st.phase = "idle"; drawStudio(); return; }
+    const vb = ctx.createBuffer(1, n, ctx.sampleRate), ch = vb.getChannelData(0);
+    let o = 0; chunks.forEach(c => { ch.set(c, o); o += c.length; });
+    const tr = st.stream.getAudioTracks()[0], set = tr.getSettings ? tr.getSettings() : {};
+    const lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0) + (set.latency || 0.01);
+    st.voice = vb; st.offset = (first - st.T) - lat;    // where the voice sits against the beat (seconds)
+    st.phase = "take"; drawStudio(); size();
+  }
+  async function playTake(){
+    stopAll(); audio.pause(); await ctx.resume();
+    const buf = await beatBuffer(st.beat);
+    const P = ctx.currentTime + 0.15, off = st.offset + st.nudge / 1000;
+    const bg = ctx.createGain(); bg.gain.value = st.bVol; bg.connect(ctx.destination);
+    const vg = ctx.createGain(); vg.gain.value = st.vVol; vg.connect(ctx.destination);
+    const bs = ctx.createBufferSource(); bs.buffer = buf; bs.connect(bg);
+    const vs = ctx.createBufferSource(); vs.buffer = st.voice; vs.connect(vg);
+    bs.start(P);
+    if (off >= 0) vs.start(P + off); else vs.start(P, -off);
+    Object.assign(st, {nodes: [bs, vs], bg, vg, phase: "play"});
+    const end = P + Math.min(buf.duration, st.voice.duration + Math.max(0, off));
+    bs.onended = vs.onended = () => { if (st && st.phase === "play" && ctx.currentTime >= end - .05){ stopAll(); st.phase = "take"; drawStudio(); } };
+    drawStudio();
+  }
+  studio.addEventListener("click", e => {
+    const a = e.target.closest("[data-s]"); if (!a || !st) return;
+    const k = a.dataset.s;
+    if (k === "rec") startRec();
+    else if (k === "stop") stopRec();
+    else if (k === "play") playTake();
+    else if (k === "pause"){ stopAll(); st.phase = "take"; drawStudio(); }
+    else if (k === "close") closeStudio();
+    else if (k === "req") openReq(st.beat);
+    else if (k === "early" || k === "late"){
+      st.nudge += k === "early" ? -20 : 20; $("nud").textContent = `${st.nudge > 0 ? "+" : ""}${st.nudge} ms`;
+      if (st.phase === "play") playTake();
+    }
+  });
+  studio.addEventListener("input", e => {
+    const m = e.target.dataset.m; if (!m || !st) return;
+    if (m === "v"){ st.vVol = +e.target.value; if (st.vg) st.vg.gain.value = st.vVol; }
+    else { st.bVol = +e.target.value; if (st.bg) st.bg.gain.value = st.bVol; }
+  });
+  audio.addEventListener("play", () => { if (st && (st.phase === "play" || st.phase === "rec")){ stopAll(); st.phase = st.voice ? "take" : "idle"; drawStudio(); } });
+
+  // ---------- share ----------
+  const linkFor = b => embedded || /mostafadeknach\.com$/.test(location.hostname) ? `${PAGE}#${b.slug}` : `${location.href.split("#")[0]}#${b.slug}`;
+  async function share(b, btn){
+    const url = linkFor(b);
+    if (navigator.share && matchMedia("(pointer:coarse)").matches){
+      try { await navigator.share({title: `${b.title} | Mostafa Deknach`, text: `Listen to "${b.title}", an exclusive beat by Mostafa Deknach`, url}); return; }
+      catch (e){ if (e.name === "AbortError") return; }
+    }
+    let ok = true;
+    try { await navigator.clipboard.writeText(url); } catch { ok = false; }
+    const tip = document.createElement("span"); tip.className = "tip";
+    tip.textContent = ok ? "Link copied" : url;
+    btn.parentNode.appendChild(tip); btn.innerHTML = ICON.check;
+    setTimeout(() => { tip.remove(); btn.innerHTML = ICON.share; }, ok ? 1800 : 6000);
+  }
+  function openShared(){
+    const slug = wanted || location.hash.slice(1);
+    const b = slug && beats.find(x => x.slug === slug);
+    if (!b) return;
+    cur = b.i; audio.preload = "metadata"; audio.src = b.audio; render();
+    const row = document.querySelector(`.beat[data-i="${b.i}"]`);
+    if (embedded) parent.postMessage({mdBeats: "scroll", y: row.offsetTop}, "*");
+    else row.scrollIntoView({block: "center"});
+    audio.play().catch(() => {});   // most browsers wait for a tap; the row is open and ready
+  }
+  addEventListener("hashchange", () => { if (!embedded) openShared(); });
+
+  // ---------- start ----------
+  fetch("beats.csv?v=" + Date.now()).then(r => r.text()).then(t => {
+    beats = parseCSV(t).filter(o => o.title && o.audio).map(prep);
+    buildFilters(); render(); openShared();
+  }).catch(() => { $("list").innerHTML = '<div class="empty">Beats could not load. Please refresh.</div>'; });
+})();
+</script>
+</body>
+</html>
