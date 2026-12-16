@@ -47,6 +47,7 @@
   .seg button+button{border-left:1px solid var(--line)}
   .seg button:hover{color:var(--white)}
   .seg button.on{background:var(--gold);color:var(--black)}
+  .seg button:disabled{opacity:.28;cursor:default;color:var(--muted)}
   .meta{display:flex;justify-content:space-between;gap:16px;align-items:center;height:40px;color:var(--muted);font-size:13px;margin:6px 0 8px}
   .meta button{color:var(--gold);font-weight:600;font-size:13px}
   .meta button[hidden]{display:none}
@@ -308,6 +309,7 @@
       beats.forEach(b => [].concat(b[key]).forEach(v => v && vals.add(v)));
       let list = [...vals];
       list.sort(key === "root" ? (a, b) => CHROMA.indexOf(a) - CHROMA.indexOf(b) : (a, b) => a.localeCompare(b));
+      ALLV[key] = list;
       const d = document.createElement("div"); d.className = "f";
       const id = "f_" + key;
       d.innerHTML = `<label for="${id}"><i class="ico">${ICO[key]}</i>${label}</label><select id="${id}"><option value="">${all}</option>${
@@ -349,18 +351,44 @@
     if (state.bpm) n++;
     return n;
   }
-  function match(b){
+  // skip = one filter to ignore, used to work out which options that filter can still offer
+  function match(b, skip){
     for (const [key] of FILTERS){
+      if (key === skip) continue;
       const v = sel[key].value; if (v && ![].concat(b[key]).includes(v)) return false;
     }
-    if (state.micro === "yes" && !b.micro) return false;
-    if (state.micro === "no" && b.micro) return false;
-    if (state.bpm){ const [, lo, hi] = BPMS[state.bpm]; if (b.bpm < lo || b.bpm > hi) return false; }
+    if (skip !== "micro"){
+      if (state.micro === "yes" && !b.micro) return false;
+      if (state.micro === "no" && b.micro) return false;
+    }
+    if (skip !== "bpm" && state.bpm){ const [, lo, hi] = BPMS[state.bpm]; if (b.bpm < lo || b.bpm > hi) return false; }
     if (state.q){
       const hay = [b.title, b.maqam, b.root, b.time, ...b.groove, ...b.mood, ...b.lead, ...b.region, ...b.genre, b.micro ? "microtonal" : ""].join(" ").toLowerCase();
       if (!hay.includes(state.q)) return false;
     }
     return true;
+  }
+  // Each filter only offers options that still lead to at least one beat
+  const ALLV = {};
+  function adapt(){
+    FILTERS.forEach(([key, , all]) => {
+      const pool = beats.filter(b => match(b, key)), avail = new Set();
+      pool.forEach(b => [].concat(b[key]).forEach(v => v && avail.add(v)));
+      const cur = sel[key].value;
+      const list = ALLV[key].filter(v => avail.has(v) || v === cur);
+      const html = `<option value="">${all}</option>` + list.map(v => `<option value="${esc(v)}">${esc(key === "root" ? pretty(v) : v)}</option>`).join("");
+      if (sel[key].dataset.h !== html){ sel[key].innerHTML = html; sel[key].value = cur; sel[key].dataset.h = html; }
+    });
+    const mp = beats.filter(b => match(b, "micro"));
+    [...$("micro").children].forEach(btn => {
+      const v = btn.dataset.v, n = !v ? mp.length : mp.filter(b => v === "yes" ? b.micro : !b.micro).length;
+      btn.disabled = !n && state.micro !== v;
+    });
+    const bp = beats.filter(b => match(b, "bpm"));
+    [...$("bpms").children].forEach((btn, k) => {
+      const [, lo, hi] = BPMS[k], n = bp.filter(b => b.bpm >= lo && b.bpm <= hi).length;
+      btn.disabled = !n && state.bpm !== k;
+    });
   }
 
   // ---------- render ----------
@@ -374,7 +402,8 @@
     next:'<svg width="18" height="18" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="#F0F0F0"/></svg>',
   };
   function render(){
-    view = beats.filter(match);
+    view = beats.filter(b => match(b));
+    adapt();
     const n = activeCount();
     const nd = Object.values(sel).filter(x => x.value).length;
     $("fcount").textContent = nd ? `(${nd})` : "";
