@@ -261,7 +261,8 @@
   if (SLUGS[arg("service")]){
     if (d.service !== SLUGS[arg("service")]){ d.budget = ""; step = maxStep = 0; }
     d.service = SLUGS[arg("service")];
-    const o = (BUDGETS[d.service] || []).find(x => x.v === money(+arg("budget") || 0) && arg("budget") !== "");
+    const BUZ = {"play": "Play · $50", "write": "Write & Play · $100", "write-free": "Write & Play · $0"};
+    const o = (BUDGETS[d.service] || []).find(x => arg("budget") !== "" && (x.v === BUZ[arg("budget")] || x.v === money(+arg("budget") || 0)));
     if (o) d.budget = o.v;
     if (arg("beat")) d.beat = arg("beat");
     STEPS = stepsFor(d.service);
