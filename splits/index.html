@@ -128,7 +128,7 @@
     $("fill").style.width = you + "%"; $("cut").style.left = "calc(" + you + "% - 1px)";
     $("rows").innerHTML = S.rows.map(([l, f]) => `<div class="row"><dt>${l}</dt><dd>${f(p)}</dd></div>`).join("");
     $("go").textContent = "Start with " + money(p);
-    $("go").href = "https://mostafadeknach.com/custom-beats#service=" + S.slug + "&budget=" + p;
+    $("go").href = "https://mostafadeknach.com/start-a-project#service=" + S.slug + "&budget=" + p;
     size();
   }
   function size(){ if (embedded) parent.postMessage({mdSplits: "height", h: $("wrap").offsetHeight}, "*"); }
