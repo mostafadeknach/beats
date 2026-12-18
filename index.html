@@ -111,6 +111,19 @@
   .nudge{display:flex;align-items:center;gap:6px}
   .nudge button{width:28px;height:28px;border:1px solid var(--line);font-weight:700}
   .serr{color:var(--white);font-size:13px;margin-top:10px}
+  .soon{display:flex;flex-direction:column;align-items:center;text-align:center;padding:48px 20px 56px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 0%,rgba(218,165,32,.10),transparent 65%),var(--panel)}
+  .soon svg{width:120px;height:120px;margin-bottom:26px;animation:spin 18s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.soon svg{animation:none}}
+  .soon .k{font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;color:var(--gold);margin-bottom:12px}
+  .soon h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:30px;letter-spacing:.02em;line-height:1.15;margin:0 0 14px}
+  .soon p{color:var(--muted);max-width:440px;margin:0 0 28px}
+  .soon .btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .soon a{font-family:Montserrat,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.12em;padding:14px 22px;text-decoration:none;border:1px solid var(--gold)}
+  .soon a.pri{background:var(--gold);color:var(--black)}
+  .soon a.sec{color:var(--gold)}
+  .soon a:hover{opacity:.88}
+  @media (max-width:560px){.soon h2{font-size:24px}.soon a{width:100%}}
   .empty{padding:56px 0;text-align:center;color:var(--muted)}
   .empty button{color:var(--gold);font-weight:600;margin-top:8px}
   .note{color:var(--muted);font-size:12.5px;margin-top:20px;letter-spacing:.02em}
@@ -720,7 +733,13 @@
     if (!beats.length){
       document.querySelectorAll(".bar,.quick,.fpanel,.meta,.note").forEach(e => e.style.display = "none");
       $("list").style.borderTop = "0";
-      $("list").innerHTML = '<div class="empty">New exclusive beats are coming soon.</div>'; size(); return;
+      $("list").innerHTML = `<div class="soon">
+        <svg viewBox="0 0 420 420" fill="none" stroke="#DAA520" stroke-width="7" aria-hidden="true"><circle cx="210" cy="210" r="190"/><circle cx="210" cy="210" r="160" stroke-opacity=".35" stroke-width="3"/><circle cx="210" cy="210" r="135" stroke-opacity=".35" stroke-width="3"/><circle cx="210" cy="210" r="110" stroke-opacity=".35" stroke-width="3"/><circle cx="210" cy="210" r="72" fill="#DAA520" fill-opacity=".9"/><text x="210" y="228" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="900" font-size="48" fill="#121212" stroke="none" letter-spacing="2">1/1</text></svg>
+        <div class="k">EXCLUSIVE BEATS</div>
+        <h2>THE FIRST DROP<br>IS COMING SOON</h2>
+        <p>Every beat here will be 1 of 1: one artist only, never leased, never resold. Follow me to hear them first.</p>
+        <div class="btns"><a class="pri" href="https://www.instagram.com/mostafa_deknach/" target="_blank" rel="noopener">FOLLOW ON INSTAGRAM</a><a class="sec" href="https://mostafadeknach.com/custom-beats" target="_top">GET A CUSTOM BEAT</a></div>
+      </div>`; size(); return;
     }
     buildFilters(); render(); openShared();
   }).catch(() => { $("list").innerHTML = '<div class="empty">Beats could not load. Please refresh.</div>'; });
