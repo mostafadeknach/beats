@@ -21,7 +21,7 @@
   .k{font-family:Montserrat,sans-serif;font-weight:700;font-size:11px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}
   h2{font-family:Montserrat,sans-serif;font-weight:900;font-size:26px;letter-spacing:.02em;text-transform:uppercase;margin:6px 0 6px}
   .lead{color:var(--muted);font-size:14px;margin-bottom:22px}
-  .prices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:26px}
+  .prices{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px;margin-bottom:26px}
   .price{min-height:64px;border:1px solid var(--line);background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px}
   .price b{font-family:Montserrat,sans-serif;font-weight:900;font-size:18px;letter-spacing:.02em;color:var(--white)}
   .price small{font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
@@ -63,13 +63,13 @@
 <div class="wrap" id="wrap">
   <div class="card">
     <div class="k" id="kicker"></div>
-    <h2>Choose your budget</h2>
-    <p class="lead">We never cut quality to fit a budget. We adjust the splits instead.</p>
+    <h2 id="title">Choose your budget</h2>
+    <p class="lead" id="lead">We never cut quality to fit a budget. We adjust the splits instead.</p>
     <div class="prices" id="prices" role="radiogroup" aria-label="Budget"></div>
     <div class="split" aria-live="polite">
       <div class="nums">
-        <div class="num you"><div class="v" id="you"></div><div class="l">Your share</div></div>
-        <div class="num me"><div class="v" id="me"></div><div class="l">My share</div></div>
+        <div class="num you"><div class="v" id="you"></div><div class="l">Your master share</div></div>
+        <div class="num me"><div class="v" id="me"></div><div class="l">My master share</div></div>
       </div>
       <div class="bar"><i id="fill"></i><span id="cut"></span></div>
     </div>
@@ -96,6 +96,18 @@
         ["Payment", paid("No fee", "50% to book, 50% before the final master")]
       ]
     },
+    buzuq: {
+      name: "Buzuq Parts", slug: "buzuq-parts", title: "Choose your option", lead: "Every part gets the same care. Only the splits change.",
+      prices: [50, 100, 0], me: [0, 0, 5], labels: ["Play", "Write & Play", "Write & Play"], keys: ["play", "write", "write-free"],
+      rows: [
+        ["What I do", p => p === 50 ? "I record your melody on buzuq" : "I write an original buzuq melody and record it"],
+        ["Songwriting share", p => p === 50 ? "None" : "10% mine (15–20% if it's the main hook)"],
+        ["Credit", p => p === 50 ? "Buzuq: Mostafa Deknach" : "Buzuq: Mostafa Deknach + songwriting credit"],
+        ["Files", () => "Dry WAV takes + an edited version"],
+        ["Revisions · Timeline", () => "2 rounds · within 5 days"],
+        ["Payment", paid("No fee", "100% before delivery")]
+      ]
+    },
     beat: {
       name: "Custom Beat", slug: "custom-beat",
       prices: [0, 150, 300, 450, 600], me: [50, 45, 35, 25, 15],
@@ -111,14 +123,16 @@
   };
   const tokens = location.hash.slice(1).split("&").filter(Boolean);
   const embedded = tokens.includes("embed") && window.self !== window.top;
-  const S = SERVICES[tokens.includes("beat") ? "beat" : "full"];
+  const S = SERVICES[tokens.includes("buzuq") ? "buzuq" : tokens.includes("beat") ? "beat" : "full"];
   const $ = id => document.getElementById(id);
   const money = p => "$" + p.toLocaleString("en-US");
   let i = S.prices.length - 1;
 
   $("kicker").textContent = S.name;
+  if (S.title){ $("title").textContent = S.title; $("lead").textContent = S.lead; }
+  $("prices").style.setProperty("--n", S.prices.length);
   $("prices").innerHTML = S.prices.map((p, k) =>
-    `<button type="button" class="price" role="radio" data-i="${k}"><b>${money(p)}</b><small>${100 - S.me[k]}% yours</small></button>`).join("");
+    `<button type="button" class="price" role="radio" data-i="${k}"><b>${money(p)}</b><small>${S.labels ? S.labels[k] : (100 - S.me[k]) + "% yours"}</small></button>`).join("");
   $("prices").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b){ i = +b.dataset.i; draw(); } });
 
   function draw(){
@@ -127,8 +141,8 @@
     $("you").textContent = you + "%"; $("me").textContent = me + "%";
     $("fill").style.width = you + "%"; $("cut").style.left = "calc(" + you + "% - 1px)";
     $("rows").innerHTML = S.rows.map(([l, f]) => `<div class="row"><dt>${l}</dt><dd>${f(p)}</dd></div>`).join("");
-    $("go").textContent = "Start with " + money(p);
-    $("go").href = "https://mostafadeknach.com/start-a-project#service=" + S.slug + "&budget=" + p;
+    $("go").textContent = S.labels ? "Start with " + S.labels[i] + " · " + money(p) : "Start with " + money(p);
+    $("go").href = "https://mostafadeknach.com/start-a-project#service=" + S.slug + "&budget=" + (S.keys ? S.keys[i] : p);
     size();
   }
   function size(){ if (embedded) parent.postMessage({mdSplits: "height", h: $("wrap").offsetHeight}, "*"); }
