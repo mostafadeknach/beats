@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beats | Mostafa Deknach</title>
-<meta name="claude:search" content="A dark beat store style preview player with cover art, play buttons, a waveform seek bar and filters for microtonal, BPM, maqam or scale, root, time signature, groove, mood, lead instrument, region and genre. Each beat has a record-yourself studio, a share button and a request button with email, Instagram and contact form options. Similar to a BeatStars track list, preview only.">
+<meta name="claude:search" content="A dark beat store style preview player with cover art, play buttons, a waveform seek bar and filters for microtonal, BPM, maqam or scale, root, time signature, groove, mood, lead instrument, region and genre. Each beat has a record-yourself studio, a share button and a request button that opens the project form to make an offer. Similar to a BeatStars track list, preview only.">
 <meta name="description" content="Preview exclusive beats by Mostafa Deknach: oriental maqams, buzuq and microtonal sounds fused with trap, drill and R&B. Each beat goes to one artist only.">
 <link rel="icon" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -196,16 +196,10 @@
     <button class="x" id="dlgX" aria-label="Close">×</button>
     <div class="k">REQUEST THIS BEAT</div>
     <h2 id="dlgTitle"></h2>
-    <p>Each beat goes to one artist only. Send a message and I'll get back to you.</p>
-    <a class="opt" id="optMail" target="_blank" rel="noopener">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/></svg>
-      <span><b>Email</b><small>Opens your email with the beat name filled in</small></span></a>
-    <a class="opt" id="optIg" target="_blank" rel="noopener">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="#DAA520"/></svg>
-      <span><b>Instagram DM</b><small>Copies your message, then opens the chat</small></span></a>
-    <a class="opt" id="optForm" target="_blank" rel="noopener">
+    <p>Each beat goes to one artist only, and it's never leased or resold. Make an offer (minimum $100): the higher the offer, the bigger your share of the master.</p>
+    <a class="opt" id="optOffer" target="_top">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DAA520" stroke-width="1.8"><path d="M4 4h16v12H8l-4 4z"/></svg>
-      <span><b>Contact form</b><small>Copies your message, then opens the contact page</small></span></a>
+      <span><b>Make an offer</b><small>Opens the project form with this beat filled in</small></span></a>
     <div class="copied" id="copied"></div>
   </div>
 </div>
@@ -520,8 +514,7 @@
   function openReq(b){
     msg = `Hi Mostafa, I'd like to request the exclusive beat "${b.title}" (${b.bpm} BPM, ${b.maqam} on ${b.root}${b.time ? ", " + b.time : ""}).`;
     $("dlgTitle").textContent = b.title;
-    $("optMail").href = `mailto:${EMAIL}?subject=${encodeURIComponent("Beat request: " + b.title)}&body=${encodeURIComponent(msg + "\n\nName:\nArtist name:\nLinks to my music:\n")}`;
-    $("optIg").href = IG; $("optForm").href = CONTACT;
+    $("optOffer").href = "https://mostafadeknach.com/start-a-project#service=exclusive-beats&beat=" + encodeURIComponent(b.title);
     $("copied").textContent = "";
     $("dlg").classList.add("open");
     const box = $("dlg").querySelector(".box");
@@ -546,8 +539,6 @@
     try { await navigator.clipboard.writeText(msg); $("copied").textContent = "Message copied. Paste it in the chat."; }
     catch { $("copied").textContent = msg; }
   }
-  $("optIg").addEventListener("click", copy);
-  $("optForm").addEventListener("click", copy);
 
   // ---------- embed height (lets the website size the frame to fit) ----------
   function size(){ if (embedded && !$("dlg").classList.contains("open")) parent.postMessage({mdBeats: "height", h: document.querySelector(".wrap").offsetHeight}, "*"); }

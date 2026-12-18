@@ -1,4 +1,4 @@
-// Custom beat briefs -> Google Sheet + email alert
+// Project briefs (all 4 services) -> Google Sheet + email alert
 // Paste this into the Sheet: Extensions > Apps Script. Then Deploy > New deployment > Web app,
 // Execute as: Me, Who has access: Anyone. Copy the web app URL (ends with /exec).
 
@@ -14,6 +14,8 @@ const COLUMNS = [
   ["project", "Release type"], ["timeline", "Timeline"], ["budget", "Budget (USD)"],
   ["email", "Email"], ["instagram", "Instagram"], ["whatsapp", "WhatsApp"], ["notes", "Anything else"],
   ["status", "Status"],
+  // added Dec 2026 for the 4-service form (kept at the end so older rows stay aligned)
+  ["service", "Service"], ["beat", "Beat"], ["offer", "Offer"], ["studio", "Can record in Tripoli"],
 ];
 
 function doPost(e) {
@@ -33,6 +35,11 @@ function doPost(e) {
       sh.appendRow(COLUMNS.map(c => c[1]));
       sh.getRange(1, 1, 1, COLUMNS.length).setFontWeight("bold").setBackground("#121212").setFontColor("#DAA520");
       sh.setFrozenRows(1);
+    } else if (sh.getLastColumn() < COLUMNS.length) {
+      // older sheet: add the new column headers once
+      const from = sh.getLastColumn() + 1;
+      sh.getRange(1, from, 1, COLUMNS.length - from + 1).setValues([COLUMNS.slice(from - 1).map(c => c[1])])
+        .setFontWeight("bold").setBackground("#121212").setFontColor("#DAA520");
     }
     // a leading "=" or "+" would turn text into a formula, so prefix those with an apostrophe
     sh.appendRow(COLUMNS.map(([k]) => {
@@ -45,9 +52,9 @@ function doPost(e) {
     MailApp.sendEmail({
       to: ALERT_TO,
       replyTo: d.email,
-      subject: `New beat brief: ${clip(d.artist)} · ${clip(d.budget)}`,
+      subject: `New brief: ${clip(d.artist)} · ${clip(d.budget)}`,
       htmlBody: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#121212">
-        <p style="font-size:16px"><b>${esc_(clip(d.artist))}</b> sent a custom beat brief.</p>
+        <p style="font-size:16px"><b>${esc_(clip(d.artist))}</b> sent a ${esc_(clip(d.service || "project"))} brief.</p>
         <table style="border-collapse:collapse">${rows}</table>
         <p style="color:#666;margin-top:18px">Reply to this email to answer them directly. All briefs: ${ss.getUrl()}</p></div>`,
     });
