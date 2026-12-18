@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Custom Beat | Mostafa Deknach</title>
-<meta name="claude:search" content="A dark, step by step custom beat request form: about you, the sound (genre, mood, tempo, how oriental it sounds), references and idea link, project, budget and contact, ending in a summary card of the brief. Similar to a producer intake or beat brief questionnaire.">
-<meta name="description" content="Request a custom beat from Mostafa Deknach: oriental maqams, buzuq and microtonal sounds fused with trap, hip hop, R&B and pop. Build your brief in a few steps.">
+<title>Start a Project | Mostafa Deknach</title>
+<meta name="claude:search" content="A dark, step by step project request form: pick a service (full production, custom beat, buzuq parts, exclusive beat), then steps that adapt to it, ending in a summary card of the brief. Similar to a producer intake or beat brief questionnaire.">
+<meta name="description" content="Start a project with Mostafa Deknach: full production, custom beats, buzuq parts or an exclusive 1 of 1 beat. Pick a service and send your brief.">
 <link rel="icon" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,7 +76,11 @@
   .chips.sub .chip.on b,.chips.sub .chip.on small{color:var(--black)}
   .other{margin-top:8px}
 
-  .budget{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .offer{display:flex;align-items:center;max-width:220px;border:1px solid var(--line);background:var(--black)}
+  .offer span{padding:0 4px 0 14px;font-family:Montserrat,sans-serif;font-weight:900;color:var(--gold)}
+  .offer input{border:0!important;height:44px;padding-left:4px}
+  .fld.bad .offer{border-color:#c2404d}
+  .budget{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px}
   .budget .chip{min-height:72px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 6px}
   .budget .chip b{font-family:Montserrat,sans-serif;font-weight:900;font-size:17px;letter-spacing:.02em;color:var(--white)}
   .budget .chip small{font-size:11.5px;font-weight:600;margin-top:2px}
@@ -165,59 +169,89 @@
   // Paste the Google Apps Script web app URL here (ends with /exec). Empty = preview mode, nothing is sent.
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwSa5vh3HgZhYdcfLw25X7TVZU3KqkgG9s1EHPQ-yvxg3T78LfVXP88ocdjrZoPxbF1Pg/exec";
   const EMAIL = "contact@mostafadeknach.com";
-  const STORE = "mdBriefDraft4";
+  const STORE = "mdBriefDraft5";
 
   const ICO = {"micro": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M6 1v13.5M6 14.5C10.6 12.6 12.4 9.6 10.4 8.3 9 7.4 7.3 8 6 9.6\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><path d=\"M3.4 6.4L8.6 4\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>", "bpm": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><path d=\"M5.6 1.8h4.8L13 14.5H3z\"/><path d=\"M3.6 11.6h8.8M8 11.6L11.6 3.5\"/></svg>", "time": "<svg viewBox=\"0 0 16 16\"><text x=\"8\" y=\"7.4\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text><text x=\"8\" y=\"15\" text-anchor=\"middle\" font-family=\"Montserrat,sans-serif\" font-weight=\"900\" font-size=\"8\" fill=\"currentColor\">4</text></svg>", "maqam": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\"><path d=\"M0 3.5h16M0 6.5h16M0 9.5h16M0 12.5h16\" stroke-width=\".9\" opacity=\".7\"/><path d=\"M6 1v10.5M6 11.5c2.8 0 4-1.3 4-2.4 0-1.2-1.1-1.8-2.2-1.8-.7 0-1.3.3-1.8.7\" stroke-width=\"1.5\"/></svg>", "groove": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><ellipse cx=\"8\" cy=\"6.5\" rx=\"6\" ry=\"2.2\"/><path d=\"M2 6.5v4.3C2 12 4.7 13.2 8 13.2s6-1.2 6-2.4V6.5M10.5 1.5L8.4 5.4M13.5 2.5L9.2 5.6\"/></svg>", "mood": "<svg viewBox=\"0 0 16 16\"><path d=\"M10.5 1.8A6.4 6.4 0 1 0 14.4 10 5 5 0 0 1 10.5 1.8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>", "lead": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"5\" cy=\"11\" r=\"3.5\"/><path d=\"M7.5 8.5L14 2M12.3 1.4l2.3 2.3\"/><circle cx=\"5\" cy=\"11\" r=\".8\" fill=\"currentColor\"/></svg>", "genre": "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\"><circle cx=\"8\" cy=\"8\" r=\"6.5\"/><circle cx=\"8\" cy=\"8\" r=\"2\"/><path d=\"M8 3.8a4.2 4.2 0 0 0-4.2 4.2\" opacity=\".6\"/></svg>"};
   const YC = "You choose";
 
   // ====== STEPS ======
-  const STEPS = [
-    {id: "about", nav: "About you", title: "About you", lead: "Tell me who I'm making this for.", fields: [
-      {k: "artist", type: "text", label: "Artist name", ph: "The name you release under", req: true, ac: "nickname"},
-      {k: "role", type: "chips", label: "Do you rap or sing?", opts: ["Rap", "Sing", "Both"], req: true},
-      {k: "lang", type: "multi", label: "Song language", opts: ["Arabic", "English", "French", "Turkish", "Other"], other: "langOther", req: true, sub: "Pick all that apply"},
-      {k: "country", type: "text", label: "Country", ph: "Where you're based", req: true, ac: "country-name"},
-      {k: "released", type: "chips", label: "Have you released music before?", opts: ["Yes", "This is my first release"], req: true},
-      {k: "links", type: "textarea", label: "Links to your music", ph: "Spotify, Apple Music, YouTube, SoundCloud or Instagram. One link per line.", req: true, show: d => d.released === "Yes", rows: 2},
-    ]},
-    {id: "sound", nav: "The sound", title: "The sound", lead: "Describe the vibe in your own words. Not sure about something? Pick \"You choose\" and leave it to me.", fields: [
-      {k: "genre", type: "text", icon: "genre", label: "Genre", ph: "For example: trap, R&B, pop, afro...", req: true},
-      {k: "mood", type: "text", icon: "mood", label: "Mood", ph: "For example: dark, emotional, summer vibes...", req: true},
-      {k: "tempo", type: "chips", icon: "bpm", label: "Tempo", opts: [["Slow", "Laid back"], ["Medium", "Steady groove"], ["Fast", "High energy"], [YC, ""]], req: true},
-      {k: "flavour", type: "chips", icon: "lead", label: "How oriental should it sound?", opts: [["Subtle", "A touch in the sounds"], ["Balanced", "Clear Middle Eastern melodies"], ["Strong", "The full Middle Eastern sound"], [YC, ""]], req: true},
-    ]},
-    {id: "refs", nav: "References", title: "References", lead: "Share up to 3 songs that sound close to what you want, and tell me what you like in each one.", fields: [
-      {k: "refs", type: "refs"},
-      {k: "ideaLink", type: "url", label: "Your idea: a voice note or demo", ph: "https://", hint: "Already have a melody or a hook? Paste a Google Drive, Dropbox, WeTransfer or private SoundCloud link. Make sure anyone with the link can open it."},
-      {k: "ideaNotes", type: "textarea", label: "What is the song about?", ph: "The story, the feeling, a line you already wrote...", rows: 3},
-    ]},
-    {id: "project", nav: "Project", title: "The project", lead: "Where is this song going?", fields: [
-      {k: "project", type: "chips", label: "Release type", opts: ["Single", "EP", "Album"], req: true},
-      {k: "timeline", type: "chips", label: "Timeline", opts: ["As soon as possible", "Within a month", "1 to 3 months", "No rush"], req: true},
-    ]},
-    {id: "budget", nav: "Budget", title: "Service and budget", lead: "Pick the service and the budget that work for you. The more you invest, the bigger your share of the master.", fields: [
-      {k: "service", type: "chips", label: "Service", opts: [["Custom Beat", "A beat for your song, record anywhere"], ["Full Production", "Your full song, made at my studio"]], req: true},
-      {k: "budget", type: "budget", label: "Budget (USD)", req: true, show: d => !!BUDGETS[d.service]},
-    ]},
-    {id: "contact", nav: "Contact", title: "Contact", lead: "Where should I send my reply?", fields: [
-      {k: "email", type: "email", label: "Email", ph: "you@example.com", req: true, ac: "email"},
-      {k: "instagram", type: "text", label: "Instagram", ph: "@yourname", ac: "off", oneOf: true},
-      {k: "whatsapp", type: "tel", label: "WhatsApp", ph: "+961 70 123 456", ac: "tel", oneOf: true, hint: "Add your Instagram or WhatsApp, or both."},
-      {k: "notes", type: "textarea", label: "Anything else?", ph: "Optional", rows: 2},
-    ]},
-  ];
-  // [price, Mostafa's master share %] — keep in sync with /splits/
-  const BUDGETS = {
-    "Custom Beat": [[0, 50], [150, 45], [300, 35], [450, 25], [600, 15]],
-    "Full Production": [[0, 60], [250, 55], [500, 45], [750, 30], [1000, 15]],
+  // One form for all 4 services: step 1 picks the service, the next steps adapt to it.
+  const SERVICES = [["Full Production", "Your full song, made at my studio"], ["Custom Beat", "A beat built from scratch for your song"], ["Buzuq Parts", "Buzuq melodies on your song"], ["Exclusive Beats", "A ready-made 1 of 1 beat"]];
+  const S_SERVICE = {id: "service", nav: "Service", title: "What are you looking for?", lead: "Pick a service. The next steps adapt to it.", fields: [
+    {k: "service", type: "chips", label: "Service", opts: SERVICES, req: true},
+  ]};
+  const S_ABOUT = {id: "about", nav: "About you", title: "About you", lead: "Tell me who I'm making this for.", fields: [
+    {k: "artist", type: "text", label: "Artist name", ph: "The name you release under", req: true, ac: "nickname"},
+    {k: "role", type: "chips", label: "Do you rap or sing?", opts: ["Rap", "Sing", "Both"], req: true},
+    {k: "lang", type: "multi", label: "Song language", opts: ["Arabic", "English", "French", "Turkish", "Other"], other: "langOther", req: true, sub: "Pick all that apply"},
+    {k: "country", type: "text", label: "Country", ph: "Where you're based", req: true, ac: "country-name"},
+    {k: "released", type: "chips", label: "Have you released music before?", opts: ["Yes", "This is my first release"], req: true},
+    {k: "links", type: "textarea", label: "Links to your music", ph: "Spotify, Apple Music, YouTube, SoundCloud or Instagram. One link per line.", req: true, show: d => d.released === "Yes", rows: 2},
+  ]};
+  const S_SOUND = {id: "sound", nav: "The sound", title: "The sound", lead: "Describe the vibe in your own words. Not sure about something? Pick \"You choose\" and leave it to me.", fields: [
+    {k: "genre", type: "text", icon: "genre", label: "Genre", ph: "For example: trap, R&B, pop, afro...", req: true},
+    {k: "mood", type: "text", icon: "mood", label: "Mood", ph: "For example: dark, emotional, summer vibes...", req: true},
+    {k: "tempo", type: "chips", icon: "bpm", label: "Tempo", opts: [["Slow", "Laid back"], ["Medium", "Steady groove"], ["Fast", "High energy"], [YC, ""]], req: true},
+    {k: "flavour", type: "chips", icon: "lead", label: "How oriental should it sound?", opts: [["Subtle", "A touch in the sounds"], ["Balanced", "Clear Middle Eastern melodies"], ["Strong", "The full Middle Eastern sound"], [YC, ""]], req: true},
+  ]};
+  const S_REFS = {id: "refs", nav: "References", title: "References", lead: "Share up to 3 songs that sound close to what you want, and tell me what you like in each one.", fields: [
+    {k: "refs", type: "refs"},
+    {k: "ideaLink", type: "url", label: "Your idea: a voice note or demo", ph: "https://", hint: "Already have a melody or a hook? Paste a Google Drive, Dropbox, WeTransfer or private SoundCloud link. Make sure anyone with the link can open it."},
+    {k: "ideaNotes", type: "textarea", label: "What is the song about?", ph: "The story, the feeling, a line you already wrote...", rows: 3},
+  ]};
+  const S_SONG = {id: "song", nav: "Your song", title: "Your song", lead: "Tell me about the song you want buzuq on.", fields: [
+    {k: "projectLink", type: "url", label: "Link to your song or demo", ph: "https://", req: true, hint: "Google Drive, Dropbox, WeTransfer or a private SoundCloud link. Make sure anyone with the link can open it."},
+    {k: "genre", type: "text", icon: "genre", label: "Genre", ph: "For example: trap, R&B, pop, afro...", req: true},
+    {k: "ideaNotes", type: "textarea", label: "What should the buzuq do?", ph: "A melody for the hook, an intro, fills between lines...", rows: 3},
+  ]};
+  const S_BEAT = {id: "beat", nav: "The beat", title: "The beat", lead: "Which beat do you want, and what's your offer?", fields: [
+    {k: "beat", type: "text", label: "Beat name", ph: "As shown in the beats player", req: true},
+    {k: "offer", type: "offer", label: "Your offer (USD)", ph: "100", req: true, hint: "Minimum $100. The higher the offer, the bigger your share of the master. I'll accept, counter or decline."},
+  ]};
+  const S_PROJECT = {id: "project", nav: "Project", title: "The project", lead: "Where is this song going?", fields: [
+    {k: "project", type: "chips", label: "Release type", opts: ["Single", "EP", "Album"], req: true},
+    {k: "timeline", type: "chips", label: "Timeline", opts: ["As soon as possible", "Within a month", "1 to 3 months", "No rush"], req: true},
+    {k: "studio", type: "chips", label: "Can you record at my studio in Tripoli, Lebanon?", opts: ["Yes", "Not sure yet"], req: true, show: d => d.service === "Full Production"},
+  ]};
+  const S_BUDGET = {id: "budget", nav: "Budget", title: "Budget", lead: "Pick the budget that works for you. The more you invest, the bigger your share of the master.", fields: [
+    {k: "budget", type: "budget", label: "Budget (USD)", req: true},
+  ]};
+  const S_OPTION = {id: "budget", nav: "Option", title: "Option", lead: "Pick what you need on your song.", fields: [
+    {k: "budget", type: "budget", label: "Option", req: true},
+  ]};
+  const S_CONTACT = {id: "contact", nav: "Contact", title: "Contact", lead: "Where should I send my reply?", fields: [
+    {k: "email", type: "email", label: "Email", ph: "you@example.com", req: true, ac: "email"},
+    {k: "instagram", type: "text", label: "Instagram", ph: "@yourname", ac: "off", oneOf: true},
+    {k: "whatsapp", type: "tel", label: "WhatsApp", ph: "+961 70 123 456", ac: "tel", oneOf: true, hint: "Add your Instagram or WhatsApp, or both."},
+    {k: "notes", type: "textarea", label: "Anything else?", ph: "Optional", rows: 2},
+  ]};
+  const FLOWS = {
+    "Full Production": [S_SERVICE, S_ABOUT, S_SOUND, S_REFS, S_PROJECT, S_BUDGET, S_CONTACT],
+    "Custom Beat": [S_SERVICE, S_ABOUT, S_SOUND, S_REFS, S_PROJECT, S_BUDGET, S_CONTACT],
+    "Buzuq Parts": [S_SERVICE, S_ABOUT, S_SONG, S_PROJECT, S_OPTION, S_CONTACT],
+    "Exclusive Beats": [S_SERVICE, S_ABOUT, S_BEAT, S_PROJECT, S_CONTACT],
   };
+  const stepsFor = svc => FLOWS[svc] || [S_SERVICE];
+
+  // Budget options: v = stored value, b = big label, sm = small line. Splits: keep in sync with /splits/
   const money = p => "$" + p.toLocaleString("en-US");
-  const SLUGS = {"custom-beat": "Custom Beat", "full-production": "Full Production"};
+  const ladder = rows => rows.map(([p, me]) => ({v: money(p), b: money(p), sm: `${100 - me}% yours`, split: `Master: ${100 - me}% yours, ${me}% mine`}));
+  const BUDGETS = {
+    "Custom Beat": ladder([[0, 50], [150, 45], [300, 35], [450, 25], [600, 15]]),
+    "Full Production": ladder([[0, 60], [250, 55], [500, 45], [750, 30], [1000, 15]]),
+    "Buzuq Parts": [
+      {v: "Play · $50", b: "$50", sm: "I play your melody", split: "No splits"},
+      {v: "Write & Play · $100", b: "$100", sm: "I write and play", split: "10% songwriting share for me"},
+      {v: "Write & Play · $0", b: "$0", sm: "For a share, no fee", split: "10% songwriting + 5% master for me"},
+    ],
+  };
+  const SLUGS = {"custom-beat": "Custom Beat", "full-production": "Full Production", "buzuq-parts": "Buzuq Parts", "exclusive-beats": "Exclusive Beats"};
 
   // ====== STATE ======
   const blank = () => ({lang: [], refs: [{url: "", like: ""}]});
   let d = blank(), step = 0, maxStep = 0, mode = "form";   // mode: form | review | done
-  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.d){ d = Object.assign(blank(), s.d); step = maxStep = Math.min(s.maxStep || 0, STEPS.length - 1); } } catch {}
+  try { const s = JSON.parse(localStorage.getItem(STORE) || "null"); if (s && s.d){ d = Object.assign(blank(), s.d); step = maxStep = Math.min(s.maxStep || 0, stepsFor(d.service).length - 1); } } catch {}
+  let STEPS = stepsFor(d.service);
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify({d, maxStep})); } catch {} };
 
   const tokens = location.hash.slice(1).split("&").filter(Boolean);
@@ -225,10 +259,13 @@
   // prefill from the split picker: #service=full-production&budget=500
   const arg = k => { const t = tokens.find(x => x.startsWith(k + "=")); return t ? decodeURIComponent(t.slice(k.length + 1)) : ""; };
   if (SLUGS[arg("service")]){
-    if (d.service !== SLUGS[arg("service")]) d.budget = "";
+    if (d.service !== SLUGS[arg("service")]){ d.budget = ""; step = maxStep = 0; }
     d.service = SLUGS[arg("service")];
-    const p = (BUDGETS[d.service] || []).find(([x]) => String(x) === arg("budget"));
-    if (p) d.budget = money(p[0]);
+    const o = (BUDGETS[d.service] || []).find(x => x.v === money(+arg("budget") || 0) && arg("budget") !== "");
+    if (o) d.budget = o.v;
+    if (arg("beat")) d.beat = arg("beat");
+    STEPS = stepsFor(d.service);
+    if (step === 0) step = maxStep = Math.min(1, STEPS.length - 1);
   }
   if (embedded) document.documentElement.classList.add("embedded");
 
@@ -268,8 +305,12 @@
       if (f.other) h += `<input type="text" class="other" data-in="${f.other}" value="${esc(d[f.other] || "")}" placeholder="Which one?" ${(v || []).includes("Other") ? "" : "hidden"}>`;
     }
     else if (f.type === "budget"){
-      h = `<div class="budget">${(BUDGETS[d.service] || []).map(([p, me]) => { const b = money(p); return `<button type="button" class="chip${d.budget === b ? " on" : ""}" data-k="budget" data-v="${esc(b)}" aria-pressed="${d.budget === b}"><b>${esc(b)}</b><small>${100 - me}% yours</small></button>`; }).join("")}</div>
-        <div class="promise">We never cut quality to fit a budget. We adjust the splits instead.</div>`;
+      const opts = BUDGETS[d.service] || [];
+      h = `<div class="budget" style="--n:${opts.length}">${opts.map(o => `<button type="button" class="chip${d.budget === o.v ? " on" : ""}" data-k="budget" data-v="${esc(o.v)}" aria-pressed="${d.budget === o.v}"><b>${esc(o.b)}</b><small>${esc(o.sm)}</small></button>`).join("")}</div>
+        ${d.service === "Buzuq Parts" ? "" : '<div class="promise">We never cut quality to fit a budget. We adjust the splits instead.</div>'}`;
+    }
+    else if (f.type === "offer"){
+      h = `<div class="offer"><span>$</span><input type="text" inputmode="numeric" id="f_${f.k}" data-in="${f.k}" value="${esc(v || "")}" placeholder="${esc(f.ph || "")}" autocomplete="off"></div>`;
     }
     else if (f.type === "refs"){
       h = d.refs.map((r, i) => `<div class="ref">
@@ -290,6 +331,7 @@
     if (f.type === "email") return "Add a valid email address.";
     if (f.oneOf) return "Add your Instagram or WhatsApp.";
     if (f.k === "links") return "Add at least one link to your music.";
+    if (f.type === "offer") return "Offers start at $100.";
     if (f.type === "url") return "This doesn't look like a link.";
     if (f.type === "text") return "Please fill this in.";
     return "Please pick one.";
@@ -326,7 +368,8 @@
       let empty = Array.isArray(v) ? !v.length : !String(v || "").trim();
       if (f.other && (v || []).includes("Other") && !String(d[f.other] || "").trim()) empty = true;
       if (f.type === "email") return bad(f.k, !isEmail(v || ""));
-      if (f.type === "url") return bad(f.k, !!String(v || "").trim() && !isUrl(v));
+      if (f.type === "url") return bad(f.k, f.req ? !isUrl(v || "") : !!String(v || "").trim() && !isUrl(v));
+      if (f.type === "offer") return bad(f.k, !(parseInt(String(v || "").replace(/[^0-9]/g, ""), 10) >= 100));
       if (f.oneOf){ const none = !String(d.instagram || "").trim() && !String(d.whatsapp || "").trim(); if (f.k === "whatsapp") bad("whatsapp", none); return; }
       if (f.req) bad(f.k, empty);
     });
@@ -345,7 +388,10 @@
         else a = v === YC ? [YC] : a.filter(x => x !== YC).concat(v);
         d[k] = a;
       } else d[k] = d[k] === v ? "" : v;
-      if (k === "service" && !(BUDGETS[d.service] || []).some(([p]) => money(p) === d.budget)) d.budget = "";
+      if (k === "service"){
+        if (!(BUDGETS[d.service] || []).some(o => o.v === d.budget)) d.budget = "";
+        STEPS = stepsFor(d.service); maxStep = Math.min(maxStep, STEPS.length - 1);
+      }
       clearBad(k); save(); draw(); return;
     }
     if (e.target.id === "back"){ go(step - 1); return; }
@@ -355,7 +401,7 @@
     const ed = e.target.closest("[data-edit]");
     if (ed){ mode = "form"; go(+ed.dataset.edit); return; }
     if (e.target.id === "send"){ send(); return; }
-    if (e.target.id === "again"){ d = blank(); step = maxStep = 0; mode = "form"; save(); draw(); }
+    if (e.target.id === "again"){ d = blank(); STEPS = stepsFor(); step = maxStep = 0; mode = "form"; save(); draw(); }
   });
   card.addEventListener("input", e => {
     const t = e.target;
@@ -395,9 +441,18 @@
       if (d.ideaNotes) r.push(["About the song", esc(d.ideaNotes)]);
     } else if (id === "project"){
       r.push(["Release type", esc(d.project)], ["Timeline", esc(d.timeline)]);
+      if (d.service === "Full Production") r.push(["Studio in Tripoli", esc(d.studio)]);
     } else if (id === "budget"){
-      const p = (BUDGETS[d.service] || []).find(([x]) => money(x) === d.budget);
-      r.push(["Service", esc(d.service)], ["Budget", esc(d.budget) + (p ? `<small>Master: ${100 - p[1]}% yours, ${p[1]}% mine</small>` : "")]);
+      const o = (BUDGETS[d.service] || []).find(x => x.v === d.budget);
+      r.push([d.service === "Buzuq Parts" ? "Option" : "Budget", esc(d.budget) + (o ? `<small>${esc(o.split)}</small>` : "")]);
+    } else if (id === "service"){
+      r.push(["Service", esc(d.service)]);
+    } else if (id === "song"){
+      if (d.projectLink) r.push(["Song / demo", link(d.projectLink.trim())]);
+      r.push(["Genre", esc(d.genre)]);
+      if (d.ideaNotes) r.push(["Buzuq role", esc(d.ideaNotes)]);
+    } else if (id === "beat"){
+      r.push(["Beat", esc(d.beat)], ["Offer", esc("$" + offerNum())]);
     } else {
       r.push(["Email", esc(d.email)]);
       if (d.instagram) r.push(["Instagram", esc(d.instagram)]);
@@ -410,7 +465,7 @@
     const meta = [d.role === "Both" ? "Raps and sings" : d.role === "Rap" ? "Rapper" : "Singer", withOther(d.lang, d.langOther), d.country].filter(Boolean).join(" · ");
     card.innerHTML = `<div class="k">Review</div><h2>Your brief</h2><p class="lead">Check everything, then send it. You can still change any part.</p>
       <div class="sheet">
-        <div class="shead"><div><div class="k">${esc(d.service || "Custom Beat")} brief</div><h3>${esc(d.artist)}</h3><p>${esc(meta)}</p></div><img src="logo-gold.png" alt=""></div>
+        <div class="shead"><div><div class="k">${esc(d.service)} brief</div><h3>${esc(d.artist)}</h3><p>${esc(meta)}</p></div><img src="logo-gold.png" alt=""></div>
         ${STEPS.map((s, i) => `<div class="ssec"><div class="top"><span class="k">${i + 1} · ${esc(s.nav)}</span><button type="button" class="edit" data-edit="${i}">Edit</button></div><dl class="rows">${rowsFor(i)}</dl></div>`).join("")}
       </div>
       <div id="serr"></div>
@@ -423,16 +478,24 @@
   }
 
   // ====== SEND ======
+  const offerNum = () => (parseInt(String(d.offer || "").replace(/[^0-9]/g, ""), 10) || 0).toLocaleString("en-US");
   function payload(){
+    // only send what belongs to the chosen service's steps
+    const on = new Set(STEPS.flatMap(st => st.fields.map(f => f.k)));
+    const v = k => on.has(k) ? (d[k] || "") : "";
+    const refs = on.has("refs") ? d.refs : [];
     return {
+      service: d.service,
       artist: d.artist, role: d.role, language: withOther(d.lang, d.langOther), country: d.country,
       released: d.released === "Yes" ? "Yes" : "First release", music_links: d.released === "Yes" ? d.links : "",
-      genre: d.genre || "", mood: d.mood || "", tempo: d.tempo || "", oriental_flavour: d.flavour || "",
-      ref1: d.refs[0] ? d.refs[0].url : "", ref1_like: d.refs[0] ? d.refs[0].like : "",
-      ref2: d.refs[1] ? d.refs[1].url : "", ref2_like: d.refs[1] ? d.refs[1].like : "",
-      ref3: d.refs[2] ? d.refs[2].url : "", ref3_like: d.refs[2] ? d.refs[2].like : "",
-      idea_link: d.ideaLink || "", idea_notes: d.ideaNotes || "",
-      project: d.project, timeline: d.timeline, budget: `${d.service} · ${d.budget}`,
+      genre: v("genre"), mood: v("mood"), tempo: v("tempo"), oriental_flavour: v("flavour"),
+      ref1: refs[0] ? refs[0].url : "", ref1_like: refs[0] ? refs[0].like : "",
+      ref2: refs[1] ? refs[1].url : "", ref2_like: refs[1] ? refs[1].like : "",
+      ref3: refs[2] ? refs[2].url : "", ref3_like: refs[2] ? refs[2].like : "",
+      idea_link: v("ideaLink") || v("projectLink"), idea_notes: v("ideaNotes"),
+      project: d.project, timeline: d.timeline, studio: v("studio"),
+      budget: d.service === "Exclusive Beats" ? `Exclusive Beats · Offer $${offerNum()}` : `${d.service} · ${d.budget}`,
+      beat: v("beat"), offer: on.has("offer") ? "$" + offerNum() : "",
       email: d.email, instagram: d.instagram || "", whatsapp: d.whatsapp || "", notes: d.notes || "",
       website: d.website || "",
     };
@@ -454,7 +517,7 @@
   let sentTo = "", sentName = "";
   function finish(){
     sentTo = d.email; sentName = d.artist;
-    d = blank(); step = maxStep = 0; mode = "done";
+    d = blank(); STEPS = stepsFor(); step = maxStep = 0; mode = "done";
     try { localStorage.removeItem(STORE); } catch {}
     draw(); toTop();
   }
